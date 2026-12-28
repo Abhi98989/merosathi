@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { getUiStrings, Locale } from "@/lib/i18n";
 import { SearchBar } from "@/components/controls/SearchBar";
-import { useExplore } from "./ExploreDrawer";
 
 export function Header({
   locale,
@@ -21,17 +20,19 @@ export function Header({
 }) {
   const pathname = usePathname();
   const ui = getUiStrings(locale);
-  const { open, toggleExplore } = useExplore();
 
   const navItems = [
     { href: `/${locale}`, label: ui.home },
     { href: `/${locale}/patro`, label: ui.patro },
-    ...categories.slice(0, 4).map((c) => ({
+    ...categories.slice(0, 3).map((c) => ({
       href: `/${locale}/categories/${c.slug}`,
       label: c.name,
     })),
     { href: `/${locale}/about`, label: locale === "ne" ? "हाम्रो बारेमा" : "About" },
+    { href: `/${locale}/contact`, label: locale === "ne" ? "सम्पर्क" : "Contact" },
   ];
+
+  const isBlogs = pathname.startsWith(`/${locale}/blogs`);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -75,7 +76,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Row 2: Clean Masthead + Pill Nav + Animated Right-Corner Explore Trigger */}
+      {/* Row 2: Clean Masthead + Pill Nav + Top-Right Read More (All Blogs) Button */}
       <div className="relative mx-auto max-w-6xl px-4">
         <div className="flex h-15 items-center justify-between gap-3 sm:h-16">
           <Link href={`/${locale}`} className="mds-interactive flex shrink-0 items-center gap-2.5">
@@ -130,22 +131,18 @@ export function Header({
             })}
           </nav>
 
-          {/* Right Corner Animated Explore Button (Mobile Only) */}
-          <button
-            type="button"
-            onClick={toggleExplore}
-            aria-expanded={open}
-            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold lg:hidden ${
-              open
+          {/* Right Corner Read More -> All Written Blogs */}
+          <Link
+            href={`/${locale}/blogs`}
+            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
+              isBlogs
                 ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                 : "border-[var(--color-primary)] bg-[var(--color-bg)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
             }`}
           >
-            <Compass
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
-            />
-            <span>{locale === "ne" ? "अन्वेषण" : "Explore"}</span>
-          </button>
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>{locale === "ne" ? "थप पढ्नुहोस्" : "Read More"}</span>
+          </Link>
         </div>
       </div>
     </header>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Phone, Mail, Globe, MapPin, CalendarDays, CloudSun, BookOpen } from "lucide-react";
 import { getUiStrings, isValidLocale } from "@/lib/i18n";
 import { buildPageMetadata } from "@/modules/seo/service";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -17,11 +16,11 @@ export async function generateMetadata({
   if (!isValidLocale(lang)) return {};
   return buildPageMetadata({
     locale: lang,
-    title: lang === "ne" ? "हाम्रो बारेमा र सम्पर्क" : "About & Contact",
+    title: lang === "ne" ? "हाम्रो बारेमा" : "About Us",
     description:
       lang === "ne"
-        ? "मेरो डिजिटल साथी — नेपालबाट सुरु, विश्वभरका लागि। शिक्षा, स्वास्थ्य, यात्रा, पर्यटन, ७७ जिल्लाको मौसम र नेपाली पात्रो।"
-        : "About Mero Digital Sathi — Digital Nepal, Stronger Nepal. Bilingual guides, 77-district weather, and Nepali Patro.",
+        ? "मेरो डिजिटल साथी — नेपालबाट सुरु, विश्वभरका लागि। विश्वसनीय द्विभाषी नेपाली सूचना प्लेटफर्म।"
+        : "About Mero Digital Sathi — Digital Nepal, Stronger Nepal. Nepal's calm, verified bilingual editorial platform.",
     pathname: `/${lang}/about`,
     alternates: { ne: "/ne/about", en: "/en/about" },
   });
@@ -37,160 +36,152 @@ export default async function AboutPage({
 
   const ui = getUiStrings(lang);
 
-  const pillars =
+  const values =
     lang === "ne"
       ? [
           {
-            title: "नेपाली पात्रो",
-            desc: "वि.सं. र ई.सं. मिति, नेपाल सरकारका आधिकारिक बिदा, शुभ साइत र पञ्चाङ्ग।",
-            href: "/ne/patro",
-            icon: CalendarDays,
+            num: "०१",
+            title: "प्रमाणित र सरल सामग्री",
+            desc: "हरेक लेख नेपाली र अंग्रेजी दुवै भाषामा छुट्टाछुट्टै मौलिक रूपमा तयार पारिन्छ, जसले अनावश्यक भ्रम हटाउँछ।",
           },
           {
-            title: "७७ जिल्लाको मौसम",
-            desc: "नेपालका सातै प्रदेश र ७७ वटै जिल्लाको प्रत्यक्ष मौसम नक्सा र तापक्रम।",
-            href: "/ne/weather",
-            icon: CloudSun,
+            num: "०२",
+            title: "दैनिक उपयोगी नेपाल सेवा",
+            desc: "७७ वटै जिल्लाको प्रत्यक्ष मौसम नक्सा र आधिकारिक राजपत्रमा आधारित नेपाली पात्रो एकै ठाउँमा।",
           },
           {
-            title: "विश्वसनीय लेखहरू",
-            desc: "शिक्षा, स्वास्थ्य, यात्रा, पर्यटन र नागरिक सेवामा केन्द्रित द्विभाषी ब्लग।",
-            href: "/ne/categories/siksha",
-            icon: BookOpen,
+            num: "०३",
+            title: "पाठक–केन्द्रित शान्त अनुभव",
+            desc: "छिटो खुल्ने, सफा डिजाइन र मोबाइल–मैत्री संरचना जसले पढाइमा मात्र ध्यान केन्द्रित गर्छ।",
           },
         ]
       : [
           {
-            title: "Nepali Patro",
-            desc: "Verified BS & AD dates, Nepal Government Rajpatra holidays, Shubha Sait, and Panchanga.",
-            href: "/en/patro",
-            icon: CalendarDays,
+            num: "01",
+            title: "Verified, Independent Bilingual Writing",
+            desc: "Every Nepali and English guide is authored separately with clarity, structure, and practical usefulness.",
           },
           {
-            title: "77-District Weather",
-            desc: "Interactive Nepal map with live cached weather across all 7 provinces and 77 districts.",
-            href: "/en/weather",
-            icon: CloudSun,
+            num: "02",
+            title: "Everyday Nepal Utilities Built In",
+            desc: "Live 77-district Nepal Weather Map and verified Rajpatra Nepali Patro integrated alongside our editorial library.",
           },
           {
-            title: "Editorial Guides",
-            desc: "Manually curated Nepali and English articles on education, health, travel, and tourism.",
-            href: "/en/categories/education",
-            icon: BookOpen,
+            num: "03",
+            title: "Calm, Distraction-Free Reading",
+            desc: "Fast loading, refined typography, and mobile-first layout crafted for readers in Nepal and across the diaspora.",
           },
         ];
 
+  const stats =
+    lang === "ne"
+      ? [
+          { value: "७७", label: "जिल्ला मौसम नक्सा" },
+          { value: "२", label: "भाषा (नेपाली र अंग्रेजी)" },
+          { value: "२०८३", label: "आधिकारिक नेपाली पात्रो" },
+          { value: "५+", label: "मुख्य ज्ञान विधाहरू" },
+        ]
+      : [
+          { value: "77", label: "Districts Live Weather" },
+          { value: "2", label: "Bilingual Editions" },
+          { value: "2083", label: "Rajpatra Nepali Patro" },
+          { value: "5+", label: "Core Editorial Pillars" },
+        ];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <Breadcrumbs
         items={[
           { label: ui.home, href: `/${lang}` },
-          { label: lang === "ne" ? "हाम्रो बारेमा" : "About & Contact" },
+          { label: lang === "ne" ? "हाम्रो बारेमा" : "About Us" },
         ]}
       />
 
-      {/* Editorial Mission & Founder Header */}
-      <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6 sm:p-8">
-        <div className="max-w-3xl space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            {lang === "ne" ? "डिजिटल नेपाल, सशक्त नेपाल" : "Digital Nepal, Stronger Nepal"}
+      {/* Luxury Editorial Hero */}
+      <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6 sm:p-10">
+        <div className="max-w-3xl space-y-4">
+          <div className="text-xs font-bold uppercase tracking-widest text-[var(--color-primary)]">
+            {lang === "ne" ? "डिजिटल नेपाल · सशक्त नेपाल" : "Digital Nepal · Stronger Nepal"}
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
             {lang === "ne"
               ? "नेपालबाट सुरु, विश्वभरका लागि — सबैका लागि, एकै डिजिटल साथी"
-              : "Started in Nepal, Built for Everyone — Mero Digital Sathi"}
+              : "Born in Nepal, Built for Everyone — Mero Digital Sathi"}
           </h1>
           <p className="text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-base">
             {lang === "ne"
-              ? "मेरो डिजिटल साथी नेपाली र अंग्रेजी दुवै भाषामा भरपर्दो जानकारी, शिक्षा, स्वास्थ्य, यात्रा, पर्यटन, ७७ जिल्लाको मौसम र नेपाली पात्रोलाई एउटै सरल र सफा प्लेटफर्ममा उपलब्ध गराउने उद्देश्यले सुरु गरिएको हो।"
-              : "Mero Digital Sathi brings together reliable bilingual guides on education, health, travel, tourism, live 77-district Nepal weather, and the Nepali Patro in one calm, dependable digital platform."}
+              ? "मेरो डिजिटल साथी शिक्षा, स्वास्थ्य, यात्रा, पर्यटन, नागरिक जानकारी, ७७ जिल्लाको मौसम र नेपाली पात्रोलाई एउटै भरपर्दो, सफा र आधुनिक डिजिटल प्लेटफर्ममा प्रस्तुत गर्ने स्वतन्त्र नेपाली ब्लग तथा सूचना पोर्टल हो।"
+              : "Mero Digital Sathi is an independent bilingual Nepali information platform dedicated to practical guides on education, health, travel, tourism, civic services, 77-district weather, and the Nepali Patro."}
           </p>
         </div>
+
+        {/* Clean Metrics Strip */}
+        <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--color-border)] pt-6 sm:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label}>
+              <div className="text-2xl font-extrabold text-[var(--color-primary)]">{s.value}</div>
+              <div className="mt-0.5 text-xs text-[var(--color-text-muted)]">{s.label}</div>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* Core Platform Pillars */}
-      <section className="grid gap-4 md:grid-cols-3">
-        {pillars.map((p) => {
-          const Icon = p.icon;
-          return (
-            <Link
-              key={p.title}
-              href={p.href}
-              className="mds-interactive mds-press rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover:border-[var(--color-primary)]"
+      {/* Editorial Principles */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-extrabold tracking-tight text-[var(--color-text-primary)]">
+          {lang === "ne" ? "हाम्रो सम्पादकीय प्रतिबद्धता" : "Our Editorial Principles"}
+        </h2>
+        <div className="grid gap-5 md:grid-cols-3">
+          {values.map((v) => (
+            <div
+              key={v.num}
+              className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
             >
-              <Icon className="h-5 w-5 text-[var(--color-primary)]" />
-              <h2 className="mt-3 text-base font-bold text-[var(--color-text-primary)]">
-                {p.title}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                {p.desc}
-              </p>
-            </Link>
-          );
-        })}
-      </section>
-
-      {/* Founder & Direct Contact Card */}
-      <section className="grid gap-6 md:grid-cols-12">
-        <div className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 md:col-span-6">
-          <h2 className="border-b border-[var(--color-border)] pb-2.5 text-sm font-bold text-[var(--color-text-primary)]">
-            {lang === "ne" ? "संस्थापक र दृष्टिकोण" : "Founder & Editorial Vision"}
-          </h2>
-          <div className="mt-4 flex items-start gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/logo.png"
-              alt="Mero Digital Sathi"
-              className="h-14 w-14 shrink-0 rounded-full border border-[var(--color-border)] object-contain p-1"
-            />
-            <div className="space-y-1.5 text-sm">
-              <div className="font-bold text-[var(--color-text-primary)]">
-                {lang === "ne" ? "संस्थापक — मेरो डिजिटल साथी" : "Founder — Mero Digital Sathi"}
-              </div>
-              <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                {lang === "ne"
-                  ? "सही र प्रमाणित नेपाली सूचना सबैको पहुँचमा पुर्‍याउँदै प्रविधिमैत्री र जानकार नेपाल निर्माणमा योगदान पुर्‍याउने हाम्रो प्रतिबद्धता हो।"
-                  : "Committed to making verified Nepali and English practical information accessible, fast, and easy to read for readers in Nepal and abroad."}
+              <div className="font-mono text-xs font-bold text-[var(--color-primary)]">{v.num}</div>
+              <h3 className="mt-2 text-base font-bold text-[var(--color-text-primary)]">
+                {v.title}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                {v.desc}
               </p>
             </div>
-          </div>
+          ))}
         </div>
+      </section>
 
-        <div className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 md:col-span-6">
-          <h2 className="border-b border-[var(--color-border)] pb-2.5 text-sm font-bold text-[var(--color-text-primary)]">
-            {lang === "ne" ? "सम्पर्क विवरण" : "Contact Information"}
-          </h2>
-          <ul className="mt-4 space-y-3 text-xs text-[var(--color-text-secondary)]">
-            <li className="flex items-center gap-2.5">
-              <Phone className="h-4 w-4 text-[var(--color-primary)]" />
-              <a href="tel:+9779856012911" className="font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-primary)]">
-                +977-9856012911
-              </a>
-              <span className="text-[var(--color-text-muted)]">·</span>
-              <a
-                href="https://wa.me/9779856012911"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[var(--color-primary)] hover:underline"
-              >
-                WhatsApp
-              </a>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 text-[var(--color-primary)]" />
-              <a href="mailto:info@merodigitalsathi.com" className="hover:text-[var(--color-primary)] hover:underline">
-                info@merodigitalsathi.com
-              </a>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Globe className="h-4 w-4 text-[var(--color-primary)]" />
-              <span>merodigitalsathi.com</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <MapPin className="h-4 w-4 text-[var(--color-primary)]" />
-              <span>{lang === "ne" ? "नेपाल" : "Nepal"}</span>
-            </li>
-          </ul>
+      {/* Founder Note */}
+      <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo.png"
+            alt="Mero Digital Sathi"
+            className="h-16 w-16 shrink-0 rounded-full border border-[var(--color-border)] object-contain p-1"
+          />
+          <div className="flex-1 space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+              {lang === "ne" ? "संस्थापकको सन्देश" : "Founder's Note"}
+            </div>
+            <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+              {lang === "ne"
+                ? "हरेक नेपाली नागरिक र विद्यार्थीलाई दैनिक आवश्यक पर्ने सही जानकारी खोज्न दर्जनौं वेबसाइट धाउनु नपरोस् भन्ने सोचका साथ मेरो डिजिटल साथी निर्माण गरिएको हो।"
+                : "Mero Digital Sathi was founded with one simple belief: finding reliable Nepali guides, district weather, and official Patro dates should feel effortless, calm, and trustworthy."}
+            </p>
+          </div>
+          <div className="flex shrink-0 gap-2.5">
+            <Link
+              href={`/${lang}/blogs`}
+              className="mds-interactive mds-press rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--color-primary-hover)]"
+            >
+              {lang === "ne" ? "सबै लेख पढ्नुहोस्" : "Read All Blogs"}
+            </Link>
+            <Link
+              href={`/${lang}/contact`}
+              className="mds-interactive mds-press rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 py-2 text-xs font-bold text-[var(--color-text-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            >
+              {lang === "ne" ? "सम्पर्क गर्नुहोस्" : "Contact Us"}
+            </Link>
+          </div>
         </div>
       </section>
     </div>

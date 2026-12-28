@@ -148,8 +148,18 @@ export function Footer({
               </Link>
             </li>
             <li>
+              <Link href={`/${locale}/blogs`} className="mds-interactive hover:text-[var(--color-accent)]">
+                {locale === "ne" ? "सबै लेखहरू" : "All Blogs"}
+              </Link>
+            </li>
+            <li>
               <Link href={`/${locale}/about`} className="mds-interactive hover:text-[var(--color-accent)]">
-                {locale === "ne" ? "हाम्रो बारेमा / सम्पर्क" : "About & Contact"}
+                {locale === "ne" ? "हाम्रो बारेमा" : "About Us"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/contact`} className="mds-interactive hover:text-[var(--color-accent)]">
+                {locale === "ne" ? "सम्पर्क" : "Contact Us"}
               </Link>
             </li>
             <li>
