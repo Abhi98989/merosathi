@@ -6,6 +6,14 @@ import { isDatabaseConfigured } from "@/lib/env";
 import { toNepaliDigits } from "@/lib/i18n";
 import { AuthenticatedUser } from "@/modules/auth/permissions";
 import { recordAuditLog } from "@/modules/audit-logs/service";
+import {
+  computeDailyPanchanga,
+  DailyPanchangaInfo,
+  getMonthlySait,
+  HolidayScope,
+  MonthlySaitData,
+  PATRO_2083_EVENTS,
+} from "./patro-data-2083";
 
 export const BS_MONTHS_EN = [
   "Baisakh",
@@ -83,6 +91,7 @@ export interface CalendarEventItem {
   descriptionEn: string | null;
   eventType: CalendarEventType;
   isPublicHoliday: boolean;
+  holidayScope?: HolidayScope;
 }
 
 export interface PatroMonthCell {
@@ -96,6 +105,8 @@ export interface PatroMonthCell {
   isToday: boolean;
   isSaturday: boolean;
   events: CalendarEventItem[];
+  panchanga: DailyPanchangaInfo;
+  saitTags: string[];
 }
 
 export interface PatroMonthView {
@@ -106,6 +117,7 @@ export interface PatroMonthView {
   leadingEmptyCells: number;
   days: PatroMonthCell[];
   events: CalendarEventItem[];
+  sait: MonthlySaitData;
   today: PatroDateInfo;
 }
 
@@ -189,14 +201,27 @@ export const calendarEventSchema = z.object({
 export type CalendarEventInput = z.infer<typeof calendarEventSchema>;
 
 export async function listMonthEvents(bsYear: number, bsMonth: number): Promise<CalendarEventItem[]> {
-  if (!isDatabaseConfigured()) return [];
+  const staticEvents: CalendarEventItem[] = PATRO_2083_EVENTS.filter(
+    (e) => e.bsYear === bsYear && e.bsMonth === bsMonth
+  );
+
+  if (!isDatabaseConfigured()) return staticEvents;
   try {
-    return await prisma.calendarEvent.findMany({
+    const dbEvents = await prisma.calendarEvent.findMany({
       where: { bsYear, bsMonth },
       orderBy: [{ bsDay: "asc" }, { createdAt: "asc" }],
     });
+    const mappedDb: CalendarEventItem[] = dbEvents.map((ev) => ({
+      ...ev,
+      holidayScope: ev.isPublicHoliday ? "OFFICIAL_GOVT" : "UNOFFICIAL_OBSERVANCE",
+    }));
+    // Merge curated 2083 Rajpatra entries with admin-added DB events (dedupe by day+titleEn)
+    const seen = new Set(mappedDb.map((e) => `${e.bsDay}:${e.titleEn.toLowerCase()}`));
+    return [...mappedDb, ...staticEvents.filter((e) => !seen.has(`${e.bsDay}:${e.titleEn.toLowerCase()}`))].sort(
+      (a, b) => a.bsDay - b.bsDay
+    );
   } catch {
-    return [];
+    return staticEvents;
   }
 }
 
@@ -206,6 +231,7 @@ export async function getPatroMonthView(bsYear?: number, bsMonth?: number): Prom
   const month = bsMonth && bsMonth >= 1 && bsMonth <= 12 ? bsMonth : today.bsMonth;
 
   const events = await listMonthEvents(year, month);
+  const sait = getMonthlySait(year, month);
   const eventsByDay = new Map<number, CalendarEventItem[]>();
   for (const ev of events) {
     const list = eventsByDay.get(ev.bsDay) ?? [];
@@ -221,6 +247,12 @@ export async function getPatroMonthView(bsYear?: number, bsMonth?: number): Prom
   for (let d = 1; d <= totalDays; d++) {
     const adDate = new Date(firstAd.getTime() + (d - 1) * 86_400_000);
     const weekdayIndex = adDate.getDay();
+    const saitTags: string[] = [];
+    if (sait.bibaha.includes(d)) saitTags.push("bibaha");
+    if (sait.bratabandha.includes(d)) saitTags.push("bratabandha");
+    if (sait.pasni.includes(d)) saitTags.push("pasni");
+    if (sait.grihaPravesh.includes(d)) saitTags.push("grihaPravesh");
+
     days.push({
       bsYear: year,
       bsMonth: month,
@@ -232,6 +264,8 @@ export async function getPatroMonthView(bsYear?: number, bsMonth?: number): Prom
       isToday: year === today.bsYear && month === today.bsMonth && d === today.bsDay,
       isSaturday: weekdayIndex === 6,
       events: eventsByDay.get(d) ?? [],
+      panchanga: computeDailyPanchanga(adDate, month),
+      saitTags,
     });
   }
 
@@ -243,6 +277,7 @@ export async function getPatroMonthView(bsYear?: number, bsMonth?: number): Prom
     leadingEmptyCells,
     days,
     events,
+    sait,
     today,
   };
 }

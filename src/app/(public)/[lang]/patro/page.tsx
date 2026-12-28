@@ -56,7 +56,7 @@ export default async function PatroPage({
         </p>
       </header>
 
-      <div className="max-w-3xl">
+      <div>
         <NepaliCalendar locale={lang} initialView={view} />
       </div>
     </div>
