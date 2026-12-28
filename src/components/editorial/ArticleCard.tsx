@@ -69,7 +69,7 @@ export function ArticleCard({
             href={`/${locale}/articles/${article.slug}`}
             className="font-semibold text-[var(--color-primary)] hover:underline"
           >
-            {locale === "ne" ? "पढ्नुहोस् →" : "Read →"}
+            {locale === "ne" ? "पढ्नुहोस्" : "Read"}
           </Link>
         </div>
       </div>

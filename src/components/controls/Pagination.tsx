@@ -29,11 +29,11 @@ export function Pagination({
           href={buildHref(currentPage - 1)}
           className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-sm font-medium hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
         >
-          ← {ui.previous}
+          {ui.previous}
         </Link>
       ) : (
         <span className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3.5 py-2 text-sm text-[var(--color-text-muted)] opacity-50">
-          ← {ui.previous}
+          {ui.previous}
         </span>
       )}
 
@@ -47,11 +47,11 @@ export function Pagination({
           href={buildHref(currentPage + 1)}
           className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-sm font-medium hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
         >
-          {ui.next} →
+          {ui.next}
         </Link>
       ) : (
         <span className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3.5 py-2 text-sm text-[var(--color-text-muted)] opacity-50">
-          {ui.next} →
+          {ui.next}
         </span>
       )}
     </nav>

@@ -27,7 +27,7 @@ export function CategorySection({
           href={categoryHref}
           className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
         >
-          {locale === "ne" ? "सबै हेर्नुहोस् →" : "View all →"}
+          {locale === "ne" ? "सबै हेर्नुहोस्" : "View all"}
         </Link>
       </div>
       <ArticleGrid locale={locale} articles={articles} />

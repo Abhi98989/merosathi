@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PatroMonthView } from "@/modules/nepali-calendar/service";
-import { formatNumberForLocale, getUiStrings, Locale } from "@/lib/i18n";
+import { formatNumberForLocale, Locale } from "@/lib/i18n";
 
 const SHORT_WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const SHORT_WEEKDAYS_NE = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
@@ -18,7 +18,6 @@ export function NepaliCalendar({
   initialView: PatroMonthView;
   compact?: boolean;
 }) {
-  const ui = getUiStrings(locale);
   const [view, setView] = useState<PatroMonthView>(initialView);
   const [loading, setLoading] = useState(false);
 
@@ -46,127 +45,120 @@ export function NepaliCalendar({
   const weekdayHeaders = locale === "ne" ? SHORT_WEEKDAYS_NE : SHORT_WEEKDAYS_EN;
 
   return (
-    <section className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
-        <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-[var(--color-primary)]" />
-          <h2 className="text-sm font-bold text-[var(--color-text-primary)]">{ui.patro}</h2>
+    <section className="flex h-full flex-col justify-between rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+      <div>
+        <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
+          <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
+            {locale === "ne"
+              ? `नेपाली पात्रो - ${formatNumberForLocale(view.bsYear, "ne")}`
+              : `Nepali Patro - ${view.bsYear} BS`}
+          </h2>
+          {compact && (
+            <Link
+              href={`/${locale}/patro`}
+              className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
+            >
+              {locale === "ne" ? "पूरा पात्रो" : "Full Patro"}
+            </Link>
+          )}
         </div>
-        {compact && (
-          <Link
-            href={`/${locale}/patro`}
-            className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
-          >
-            {locale === "ne" ? "पूरा पात्रो →" : "Full Patro →"}
-          </Link>
-        )}
-      </div>
 
-      {/* Today Banner */}
-      <div className="mb-4 rounded-[var(--radius-sm)] border-l-4 border-[var(--color-accent)] bg-[var(--color-surface)] px-3 py-2.5">
-        <div className="text-xs font-medium text-[var(--color-text-muted)]">{ui.todayPatro}</div>
-        <div className="text-base font-bold text-[var(--color-primary)]">
-          {locale === "ne"
-            ? `${view.today.bsFormattedNe}, ${view.today.weekdayNe}`
-            : `${view.today.bsFormattedEn} (${view.today.weekdayEn})`}
-        </div>
-        <div className="text-xs text-[var(--color-text-secondary)]">{view.today.adFormatted} AD</div>
-      </div>
-
-      {/* Month Navigator */}
-      <div className="mb-3 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => navigateMonth(-1)}
-          disabled={loading}
-          aria-label="Previous month"
-          className="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--color-border)] hover:border-[var(--color-primary)]"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <div className="text-sm font-bold">
-          {locale === "ne"
-            ? `${view.bsMonthNameNe} ${formatNumberForLocale(view.bsYear, "ne")}`
-            : `${view.bsMonthNameEn} ${view.bsYear} BS`}
-        </div>
-        <button
-          type="button"
-          onClick={() => navigateMonth(1)}
-          disabled={loading}
-          aria-label="Next month"
-          className="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--color-border)] hover:border-[var(--color-primary)]"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Calendar Grid */}
-      <div
-        key={`${view.bsYear}-${view.bsMonth}`}
-        className="mds-fade-in grid grid-cols-7 gap-1 text-center text-xs"
-      >
-        {weekdayHeaders.map((w, idx) => (
-          <div
-            key={w}
-            className={`py-1 font-semibold ${
-              idx === 6 ? "text-[var(--color-danger)]" : "text-[var(--color-text-muted)]"
-            }`}
-          >
-            {w}
+        {/* Today's date matching active language */}
+        <div className="mb-3 text-xs">
+          <div className="font-bold text-[var(--color-text-primary)]">
+            {locale === "ne"
+              ? `${view.today.bsFormattedNe}, ${view.today.weekdayNe}`
+              : `${view.today.bsFormattedEn} (${view.today.adFormatted})`}
           </div>
-        ))}
+        </div>
 
-        {Array.from({ length: view.leadingEmptyCells }).map((_, idx) => (
-          <div key={`empty-${idx}`} />
-        ))}
+        {/* Month Navigator */}
+        <div className="mb-2 flex items-center justify-between border-y border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1.5">
+          <button
+            type="button"
+            onClick={() => navigateMonth(-1)}
+            disabled={loading}
+            aria-label="Previous month"
+            className="mds-interactive mds-press p-0.5 hover:text-[var(--color-primary)]"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <div className="text-xs font-bold text-[var(--color-text-primary)]">
+            {locale === "ne"
+              ? `${view.bsMonthNameNe} ${formatNumberForLocale(view.bsYear, "ne")}`
+              : `${view.bsMonthNameEn} ${view.bsYear} BS`}
+          </div>
+          <button
+            type="button"
+            onClick={() => navigateMonth(1)}
+            disabled={loading}
+            aria-label="Next month"
+            className="mds-interactive mds-press p-0.5 hover:text-[var(--color-primary)]"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
 
-        {view.days.map((day) => {
-          const hasHoliday = day.isSaturday || day.events.some((e) => e.isPublicHoliday);
-          return (
+        {/* Compact Calendar Grid — Today highlighted in Golden Yellow #f9ce03 */}
+        <div
+          key={`${view.bsYear}-${view.bsMonth}`}
+          className="mds-fade-in grid grid-cols-7 border-l border-t border-[var(--color-border)] text-center text-[11px]"
+        >
+          {weekdayHeaders.map((w, idx) => (
             <div
-              key={day.bsDay}
-              title={day.events.map((e) => (locale === "ne" ? e.titleNe : e.titleEn)).join(", ")}
-              className={`flex flex-col items-center justify-center rounded-[var(--radius-sm)] border py-1.5 ${
-                day.isToday
-                  ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] font-bold"
-                  : hasHoliday
-                    ? "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-danger)]"
-                    : "border-[var(--color-border)] bg-[var(--color-bg)]"
+              key={w}
+              className={`border-b border-r border-[var(--color-border)] bg-[var(--color-surface)] py-1 font-semibold ${
+                idx === 6 ? "text-[var(--color-danger)]" : "text-[var(--color-text-muted)]"
               }`}
             >
-              <span className="leading-none">{formatNumberForLocale(day.bsDay, locale)}</span>
-              {!compact && (
-                <span className="mt-0.5 text-[10px] opacity-75">
-                  {day.adDay} {day.adMonthShort}
-                </span>
-              )}
-              {day.events.length > 0 && (
-                <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
-              )}
+              {w}
             </div>
-          );
-        })}
+          ))}
+
+          {Array.from({ length: view.leadingEmptyCells }).map((_, idx) => (
+            <div
+              key={`empty-${idx}`}
+              className="border-b border-r border-[var(--color-border)] bg-[var(--color-surface)]/40 py-1.5"
+            />
+          ))}
+
+          {view.days.map((day) => {
+            const hasHoliday = day.isSaturday || day.events.some((e) => e.isPublicHoliday);
+            return (
+              <div
+                key={day.bsDay}
+                title={day.events.map((e) => (locale === "ne" ? e.titleNe : e.titleEn)).join(", ")}
+                className={`relative border-b border-r border-[var(--color-border)] py-1.5 ${
+                  day.isToday
+                    ? "bg-[var(--color-accent)] font-extrabold text-[var(--color-accent-foreground)]"
+                    : hasHoliday
+                      ? "text-[var(--color-danger)]"
+                      : "text-[var(--color-text-primary)]"
+                }`}
+              >
+                <span className="leading-none">{formatNumberForLocale(day.bsDay, locale)}</span>
+                {!compact && (
+                  <div className="text-[9px] opacity-70">{day.adDay}</div>
+                )}
+                {day.events.length > 0 && !day.isToday && (
+                  <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Month Events */}
       {view.events.length > 0 && (
-        <div className="mt-4 border-t border-[var(--color-border)] pt-3">
-          <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            {ui.upcomingEvents}
-          </div>
-          <ul className="space-y-1.5 text-xs">
-            {view.events.map((ev) => (
-              <li key={ev.id} className="flex items-start justify-between gap-2">
-                <span className={ev.isPublicHoliday ? "font-semibold text-[var(--color-danger)]" : ""}>
-                  {locale === "ne" ? ev.titleNe : ev.titleEn}
-                </span>
-                <span className="shrink-0 font-mono text-[var(--color-text-muted)]">
-                  {formatNumberForLocale(ev.bsDay, locale)}{" "}
-                  {locale === "ne" ? view.bsMonthNameNe : view.bsMonthNameEn}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--color-text-secondary)]">
+          {view.events.slice(0, 3).map((ev) => (
+            <span key={ev.id}>
+              <strong className="text-[var(--color-primary)]">
+                {formatNumberForLocale(ev.bsDay, locale)}:
+              </strong>{" "}
+              {locale === "ne" ? ev.titleNe : ev.titleEn}
+            </span>
+          ))}
         </div>
       )}
     </section>

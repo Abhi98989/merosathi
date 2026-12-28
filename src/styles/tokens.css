@@ -146,7 +146,22 @@
     color var(--motion-fast) var(--ease-standard),
     background-color var(--motion-fast) var(--ease-standard),
     border-color var(--motion-fast) var(--ease-standard),
-    opacity var(--motion-fast) var(--ease-standard);
+    opacity var(--motion-fast) var(--ease-standard),
+    transform var(--motion-instant) var(--ease-standard);
+}
+
+.mds-press:active {
+  transform: scale(0.98);
+}
+
+.mds-img-zoom {
+  transition: transform var(--motion-slow) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .group:hover .mds-img-zoom {
+    transform: scale(1.025);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

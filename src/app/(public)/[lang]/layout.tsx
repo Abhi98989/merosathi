@@ -35,7 +35,7 @@ export default async function PublicLocaleLayout({
   const today = convertAdToBs(new Date());
   const todayLabel =
     lang === "ne"
-      ? `${today.bsFormattedNe}, ${today.weekdayNe} (${today.adFormatted})`
+      ? `वि.सं. ${today.bsFormattedNe}, ${today.weekdayNe}`
       : `${today.bsFormattedEn} · ${today.weekdayEn}, ${today.adFormatted}`;
 
   const siteName = lang === "ne" ? settings.siteNameNe : settings.siteNameEn;
@@ -44,7 +44,7 @@ export default async function PublicLocaleLayout({
   const orgJsonLd = buildOrganizationJsonLd(siteName);
 
   return (
-    <div lang={lang} className="flex min-h-screen flex-col">
+    <div lang={lang} className="flex min-h-screen flex-col bg-[var(--color-bg)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
@@ -56,7 +56,7 @@ export default async function PublicLocaleLayout({
         categories={categories}
         todayLabel={todayLabel}
       />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         {children}
       </main>
       <Footer

@@ -99,7 +99,7 @@ export default function AdminLoginPage() {
 
         <div className="mt-6 border-t border-[var(--color-border)] pt-4 text-center text-xs text-[var(--color-text-muted)]">
           <Link href="/ne" className="hover:text-[var(--color-primary)] hover:underline">
-            ← Back to Mero Digital Sathi
+            Back to Mero Digital Sathi
           </Link>
         </div>
       </div>

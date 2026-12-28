@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/env";
 import { AuthenticatedUser } from "@/modules/auth/permissions";
 import { recordAuditLog } from "@/modules/audit-logs/service";
-import { STATIC_AUTHOR } from "@/modules/articles/static-fallback";
+import { STATIC_AUTHORS } from "@/modules/articles/static-fallback";
 
 export const authorUpsertSchema = z.object({
   slug: z.string().trim().min(2).max(100),
@@ -31,7 +31,7 @@ export async function listAuthors(activeOnly = false) {
 
 export async function getAuthorBySlug(slug: string) {
   if (!isDatabaseConfigured()) {
-    return slug === STATIC_AUTHOR.slug ? STATIC_AUTHOR : null;
+    return STATIC_AUTHORS.find((a) => a.slug === slug) ?? null;
   }
   return prisma.author.findUnique({
     where: { slug },

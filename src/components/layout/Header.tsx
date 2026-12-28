@@ -1,15 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CalendarDays } from "lucide-react";
 import { getUiStrings, Locale } from "@/lib/i18n";
-import { Navigation, NavLinkItem } from "./Navigation";
 import { MobileNavigation } from "./MobileNavigation";
 import { SearchBar } from "@/components/controls/SearchBar";
-import { LanguageSwitcher } from "@/components/controls/LanguageSwitcher";
-import { ThemeSwitcher } from "@/components/controls/ThemeSwitcher";
 
 export function Header({
   locale,
   siteName,
-  tagline,
   categories,
   todayLabel,
 }: {
@@ -19,87 +19,140 @@ export function Header({
   categories: Array<{ name: string; slug: string }>;
   todayLabel: string;
 }) {
+  const pathname = usePathname();
   const ui = getUiStrings(locale);
 
-  const navItems: NavLinkItem[] = [
+  const navItems = [
     { href: `/${locale}`, label: ui.home },
     ...categories.slice(0, 5).map((c) => ({
       href: `/${locale}/categories/${c.slug}`,
       label: c.name,
     })),
     { href: `/${locale}/weather`, label: ui.weather },
+  ];
+
+  const mobileNavItems = [
+    ...navItems,
     { href: `/${locale}/patro`, label: ui.patro },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      {/* Golden yellow brand highlight bar */}
-      <div className="h-1 w-full bg-[var(--color-accent)]" aria-hidden="true" />
-      {/* Editorial top utility bar */}
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-[var(--color-accent)]" />
-            <span className="font-medium">{todayLabel}</span>
+      {/* Row 1: Clean Utility Bar (Date, Language Pill, Search, Theme) */}
+      <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
+          <div className="truncate font-medium text-[var(--color-text-secondary)]">
+            {todayLabel}
           </div>
-          <div className="hidden truncate font-medium text-[var(--color-accent)] sm:block">
-            {tagline}
+
+          <div className="flex items-center gap-2.5">
+            <div className="inline-flex overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-semibold">
+              <Link
+                href="/ne"
+                hrefLang="ne-NP"
+                className={`mds-interactive px-2.5 py-1 ${
+                  locale === "ne"
+                    ? "bg-[var(--color-accent)] text-[var(--color-accent-foreground)]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                }`}
+              >
+                नेपाली
+              </Link>
+              <Link
+                href="/en"
+                hrefLang="en-US"
+                className={`mds-interactive px-2.5 py-1 ${
+                  locale === "en"
+                    ? "bg-[var(--color-accent)] text-[var(--color-accent-foreground)]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                }`}
+              >
+                EN
+              </Link>
+            </div>
+
+            <div className="hidden w-56 md:block">
+              <SearchBar locale={locale} placeholder={ui.search} compact />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Main Masthead */}
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+      {/* Row 2: Main Masthead & Single-Language Navigation */}
+      <div className="relative mx-auto max-w-6xl px-4">
         <div className="flex h-16 items-center justify-between gap-4">
+          <div className="flex items-center md:hidden">
+            <MobileNavigation
+              locale={locale}
+              items={mobileNavItems}
+              searchPlaceholder={ui.searchPlaceholder}
+            />
+          </div>
+
           <Link href={`/${locale}`} className="mds-interactive flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/logo.png"
               alt={siteName}
-              className="h-11 w-11 rounded-full object-contain"
+              className="h-10 w-10 rounded-full object-contain sm:h-11 sm:w-11"
             />
-            <div className="leading-tight">
-              <div className="flex items-center gap-1 text-base font-bold tracking-tight sm:text-lg">
-                {locale === "en" ? (
+            <div className="leading-none">
+              <div className="flex items-center gap-1 text-base font-extrabold tracking-tight">
+                {locale === "ne" ? (
                   <>
-                    <span className="text-[var(--color-primary)]">Mero Digital</span>
-                    <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-1.5 py-0.5 text-[var(--color-accent-foreground)]">
-                      Sathi
+                    <span className="text-[var(--color-primary)]">मेरो डिजिटल</span>
+                    <span className="rounded-[3px] bg-[var(--color-accent)] px-1.5 py-0.5 text-[var(--color-accent-foreground)]">
+                      साथी
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-[var(--color-primary)]">मेरो डिजिटल</span>
-                    <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-1.5 py-0.5 text-[var(--color-accent-foreground)]">
-                      साथी
+                    <span className="text-[var(--color-primary)]">Mero Digital</span>
+                    <span className="rounded-[3px] bg-[var(--color-accent)] px-1.5 py-0.5 text-[var(--color-accent-foreground)]">
+                      Sathi
                     </span>
                   </>
                 )}
               </div>
-              <div className="hidden text-[11px] text-[var(--color-text-muted)] lg:block">
-                {locale === "ne" ? "सबैका लागि, एकै डिजिटल साथी" : "Mero Digital Sathi · Nepal"}
+              <div className="mt-1 hidden text-[11px] text-[var(--color-text-muted)] sm:block">
+                {locale === "ne"
+                  ? "सबैका लागि, एकै डिजिटल साथी"
+                  : "One Digital Companion for Nepal"}
               </div>
             </div>
           </Link>
 
-          <div className="hidden w-64 lg:block">
-            <SearchBar locale={locale} placeholder={ui.searchPlaceholder} compact />
-          </div>
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`mds-interactive relative px-3 py-2 text-sm font-semibold ${
+                    active
+                      ? "text-[var(--color-primary)]"
+                      : "text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`mds-interactive absolute inset-x-3 bottom-0 h-0.5 bg-[var(--color-accent)] ${
+                      active ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
+          </nav>
 
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher locale={locale} />
-            <ThemeSwitcher lightLabel={ui.lightMode} darkLabel={ui.darkMode} />
-            <MobileNavigation
-              locale={locale}
-              items={navItems}
-              searchPlaceholder={ui.searchPlaceholder}
-            />
-          </div>
-        </div>
-
-        {/* Desktop Category Navigation Strip */}
-        <div className="hidden border-t border-[var(--color-border)] md:block">
-          <Navigation locale={locale} items={navItems} />
+          <Link
+            href={`/${locale}/patro`}
+            className="mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 py-2 text-xs font-bold text-[var(--color-accent-foreground)] hover:bg-[var(--color-accent-hover)]"
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+            <span>{ui.patro}</span>
+          </Link>
         </div>
       </div>
     </header>

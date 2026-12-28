@@ -73,7 +73,7 @@ export default async function WeatherPage({
         </p>
       </header>
 
-      <div className="max-w-xl">
+      <div className="max-w-4xl">
         <WeatherWidget locale={lang} initialDistrict={district} initialData={initialData} />
       </div>
 
