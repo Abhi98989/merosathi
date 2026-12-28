@@ -27,7 +27,7 @@ export function ScrollToTopButton({ locale }: { locale: Locale }) {
       onClick={scrollToTop}
       aria-label={locale === "ne" ? "माथि जानुहोस्" : "Back to top"}
       title={locale === "ne" ? "माथि जानुहोस्" : "Back to top"}
-      className="mds-interactive mds-press fixed bottom-16 right-4 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-accent)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-[var(--shadow-subtle)] hover:bg-[var(--color-primary-hover)] lg:bottom-6 lg:right-6"
+      className="mds-interactive mds-press fixed bottom-20 right-4 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-accent)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-[var(--shadow-subtle)] hover:bg-[var(--color-primary-hover)] lg:bottom-6 lg:right-6"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0)" : "translateY(10px)",

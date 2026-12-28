@@ -108,25 +108,20 @@ export function Header({
             </div>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1.5 lg:flex">
             {navItems.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`mds-interactive relative px-3 py-2 text-sm font-semibold ${
+                  className={`mds-interactive mds-press rounded-full px-3.5 py-1.5 text-sm font-semibold ${
                     active
-                      ? "text-[var(--color-primary)]"
-                      : "text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                      ? "bg-[var(--color-primary-subtle)] text-[var(--color-primary)]"
+                      : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
                   }`}
                 >
                   {item.label}
-                  <span
-                    className={`mds-interactive absolute inset-x-3 bottom-0 h-0.5 bg-[var(--color-accent)] ${
-                      active ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
                 </Link>
               );
             })}

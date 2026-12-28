@@ -65,16 +65,16 @@ export function MobileBottomNav({
 
   return (
     <div className="lg:hidden">
-      {/* Slide-up Explore Sheet (Categories + Search + Patro) */}
+      {/* Slide-up Explore Sheet */}
       {sheetOpen && (
-        <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/35">
+        <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/30">
           <button
             type="button"
             aria-label={locale === "ne" ? "बन्द गर्नुहोस्" : "Close"}
             onClick={() => setSheetOpen(false)}
             className="flex-1 cursor-default"
           />
-          <div className="mds-fade-in rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 pb-20 pt-4">
+          <div className="mds-sheet-enter mx-3 mb-20 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-[0_12px_32px_rgba(1,15,78,0.16)]">
             <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
               <span className="text-sm font-bold text-[var(--color-text-primary)]">
                 {ui.categories}
@@ -83,13 +83,13 @@ export function MobileBottomNav({
                 type="button"
                 onClick={() => setSheetOpen(false)}
                 aria-label={locale === "ne" ? "बन्द गर्नुहोस्" : "Close"}
-                className="mds-interactive mds-press inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
+                className="mds-interactive mds-press inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mb-4 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
+            <div className="mb-3.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
               <SearchBar locale={locale} placeholder={ui.searchPlaceholder} compact />
             </div>
 
@@ -117,66 +117,65 @@ export function MobileBottomNav({
         </div>
       )}
 
-      {/* Fixed 3-Option Bottom Navigation Bar (Auto-hides on scroll down, shows on scroll up) */}
-      <nav
-        aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur-xs"
+      {/* Floating 3-Option Pill Bottom Navigation Bar */}
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-3.5 z-50 flex justify-center px-4"
         style={{
-          transform: visible ? "translateY(0)" : "translateY(100%)",
-          transition: "transform var(--motion-base) var(--ease-standard)",
+          opacity: visible ? 1 : 0,
+          transform: visible ? "translateY(0)" : "translateY(120%)",
+          transition:
+            "transform 220ms var(--ease-enter), opacity 180ms var(--ease-standard)",
         }}
       >
-        <div className="mx-auto grid h-14 max-w-md grid-cols-3">
+        <nav
+          aria-label="Mobile floating navigation"
+          className="pointer-events-auto grid w-full max-w-[320px] grid-cols-3 gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)]/95 p-1.5 shadow-[0_8px_24px_rgba(1,15,78,0.14)] backdrop-blur-xs"
+        >
           <Link
             href={`/${locale}`}
             onClick={() => setSheetOpen(false)}
-            className={`mds-interactive mds-press relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`mds-interactive mds-press flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold ${
               isHome
-                ? "text-[var(--color-primary)]"
-                : "text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
+                ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
+                : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
             }`}
           >
-            {isHome && (
-              <span className="absolute top-0 h-0.5 w-10 bg-[var(--color-accent)]" />
-            )}
-            <Home className="h-5 w-5" />
-            <span>{ui.home}</span>
+            <Home className={`h-4 w-4 shrink-0 ${isHome ? "text-[var(--color-accent)]" : ""}`} />
+            <span className="truncate">{ui.home}</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setSheetOpen((v) => !v)}
             aria-expanded={sheetOpen}
-            className={`mds-interactive mds-press relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`mds-interactive mds-press flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold ${
               isExplore
-                ? "text-[var(--color-primary)]"
-                : "text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
+                ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
+                : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
             }`}
           >
-            {isExplore && (
-              <span className="absolute top-0 h-0.5 w-10 bg-[var(--color-accent)]" />
-            )}
-            <LayoutGrid className="h-5 w-5" />
-            <span>{ui.categories}</span>
+            <LayoutGrid
+              className={`h-4 w-4 shrink-0 ${isExplore ? "text-[var(--color-accent)]" : ""}`}
+            />
+            <span className="truncate">{ui.categories}</span>
           </button>
 
           <Link
             href={`/${locale}/weather`}
             onClick={() => setSheetOpen(false)}
-            className={`mds-interactive mds-press relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`mds-interactive mds-press flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold ${
               isWeather
-                ? "text-[var(--color-primary)]"
-                : "text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
+                ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
+                : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
             }`}
           >
-            {isWeather && (
-              <span className="absolute top-0 h-0.5 w-10 bg-[var(--color-accent)]" />
-            )}
-            <CloudSun className="h-5 w-5" />
-            <span>{ui.weather}</span>
+            <CloudSun
+              className={`h-4 w-4 shrink-0 ${isWeather ? "text-[var(--color-accent)]" : ""}`}
+            />
+            <span className="truncate">{ui.weather}</span>
           </Link>
-        </div>
-      </nav>
+        </nav>
+      </div>
     </div>
   );
 }

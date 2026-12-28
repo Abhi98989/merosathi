@@ -7,6 +7,7 @@ import { buildOrganizationJsonLd } from "@/modules/seo/service";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { ScrollToTopButton } from "@/components/controls/ScrollToTopButton";
 
 export const revalidate = 60;
@@ -58,8 +59,8 @@ export default async function PublicLocaleLayout({
         categories={categories}
         todayLabel={todayLabel}
       />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:py-8 lg:pb-8">
-        {children}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:py-8 lg:pb-8">
+        <PageTransition>{children}</PageTransition>
       </main>
       <Footer
         locale={lang}

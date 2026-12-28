@@ -122,6 +122,28 @@
   }
 }
 
+@keyframes mdsPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mdsSheetEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes mdsDrawerEnter {
   from {
     opacity: 0;
@@ -135,6 +157,14 @@
 
 .mds-fade-in {
   animation: mdsFadeIn var(--motion-base) var(--ease-enter) both;
+}
+
+.mds-page-enter {
+  animation: mdsPageEnter 240ms var(--ease-enter) both;
+}
+
+.mds-sheet-enter {
+  animation: mdsSheetEnter 220ms var(--ease-enter) both;
 }
 
 .mds-drawer-enter {
