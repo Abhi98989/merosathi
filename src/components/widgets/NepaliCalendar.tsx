@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Sparkles, Sun, Moon, Building2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PatroMonthCell, PatroMonthView } from "@/modules/nepali-calendar/service";
 import { formatNumberForLocale, Locale } from "@/lib/i18n";
 
@@ -10,7 +10,7 @@ const SHORT_WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const SHORT_WEEKDAYS_NE = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
 
 const SAIT_LABELS = {
-  bibaha: { ne: "विवाह", en: "Bibaha (Marriage)" },
+  bibaha: { ne: "विवाह", en: "Marriage" },
   bratabandha: { ne: "व्रतबन्ध", en: "Bratabandha" },
   pasni: { ne: "पास्नी", en: "Pasni" },
   grihaPravesh: { ne: "गृह प्रवेश", en: "Griha Pravesh" },
@@ -87,24 +87,21 @@ export function NepaliCalendar({
             </Link>
           </div>
 
-          {/* Selected Day Panchanga Summary */}
           {activeCell && (
-            <div className="mb-3 flex items-start justify-between gap-2 rounded-[var(--radius-sm)] bg-[var(--color-surface)] px-3 py-2 text-xs">
-              <div>
-                <div className="font-bold text-[var(--color-text-primary)]">
-                  {locale === "ne"
-                    ? `${formatNumberForLocale(view.bsYear, "ne")} ${view.bsMonthNameNe} ${formatNumberForLocale(activeCell.bsDay, "ne")}`
-                    : `${view.bsMonthNameEn} ${activeCell.bsDay}, ${view.bsYear} BS`}
-                </div>
-                <div className="mt-0.5 text-[11px] text-[var(--color-text-secondary)]">
-                  {locale === "ne"
-                    ? `${activeCell.panchanga.pakshaNe} · ${activeCell.panchanga.tithiNe} · ${activeCell.panchanga.chandraRashiNe} राशि`
-                    : `${activeCell.panchanga.pakshaEn} · ${activeCell.panchanga.tithiEn} · ${activeCell.panchanga.chandraRashiEn}`}
-                </div>
+            <div
+              key={`${view.bsYear}-${view.bsMonth}-${activeCell.bsDay}`}
+              className="mds-fade-in mb-3 border-l-2 border-[var(--color-accent)] pl-3 text-xs"
+            >
+              <div className="font-bold text-[var(--color-text-primary)]">
+                {locale === "ne"
+                  ? `${formatNumberForLocale(view.bsYear, "ne")} ${view.bsMonthNameNe} ${formatNumberForLocale(activeCell.bsDay, "ne")}`
+                  : `${view.bsMonthNameEn} ${activeCell.bsDay}, ${view.bsYear} BS`}
               </div>
-              <span className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-accent-subtle)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-accent-foreground)]">
-                {locale === "ne" ? activeCell.panchanga.grahaNe : activeCell.panchanga.grahaEn}
-              </span>
+              <div className="mt-0.5 text-[11px] text-[var(--color-text-secondary)]">
+                {locale === "ne"
+                  ? `${activeCell.panchanga.pakshaNe} · ${activeCell.panchanga.tithiNe} · ${activeCell.panchanga.grahaNe}`
+                  : `${activeCell.panchanga.pakshaEn} · ${activeCell.panchanga.tithiEn} · ${activeCell.panchanga.grahaEn}`}
+              </div>
             </div>
           )}
 
@@ -135,7 +132,6 @@ export function NepaliCalendar({
             </button>
           </div>
 
-          {/* Calendar Grid */}
           <div
             key={`${view.bsYear}-${view.bsMonth}`}
             className="mds-fade-in grid grid-cols-7 border-l border-t border-[var(--color-border)] text-center text-[11px]"
@@ -179,7 +175,7 @@ export function NepaliCalendar({
                 >
                   <span className="leading-none">{formatNumberForLocale(day.bsDay, locale)}</span>
                   {day.events.length > 0 && !day.isToday && !isSelected && (
-                    <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
+                    <span className="absolute right-1 top-1 h-1 w-1 rounded-full bg-[var(--color-primary)]" />
                   )}
                 </button>
               );
@@ -187,12 +183,15 @@ export function NepaliCalendar({
           </div>
         </div>
 
-        {/* Upcoming Month Highlights */}
         {view.events.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--color-border)] pt-2.5 text-[11px] text-[var(--color-text-secondary)]">
             {view.events.slice(0, 3).map((ev) => (
               <span key={ev.id}>
-                <strong className={ev.isPublicHoliday ? "text-[var(--color-danger)]" : "text-[var(--color-primary)]"}>
+                <strong
+                  className={
+                    ev.isPublicHoliday ? "text-[var(--color-danger)]" : "text-[var(--color-primary)]"
+                  }
+                >
                   {formatNumberForLocale(ev.bsDay, locale)}:
                 </strong>{" "}
                 {locale === "ne" ? ev.titleNe : ev.titleEn}
@@ -204,88 +203,80 @@ export function NepaliCalendar({
     );
   }
 
-  // Full Luxury Patro Experience (/ne/patro & /en/patro)
+  // Full Minimalist Luxury Editorial Patro (/ne/patro & /en/patro)
   return (
     <div className="space-y-6">
-      {/* Luxury Selected-Day Panchanga Banner */}
+      {/* Clean Selected-Day Panchanga Summary Strip */}
       {activeCell && (
-        <section className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[#0b1f54] text-white">
-          <div className="h-1 w-full bg-[var(--color-accent)]" />
-          <div className="grid gap-5 p-6 md:grid-cols-12 md:items-center">
-            <div className="space-y-1 md:col-span-5">
-              <div className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-2.5 py-0.5 text-[11px] font-extrabold text-[#010f4e]">
+        <section
+          key={`${view.bsYear}-${view.bsMonth}-${activeCell.bsDay}`}
+          className="mds-fade-in rounded-[var(--radius-sm)] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5 sm:p-6"
+        >
+          <div className="grid gap-6 md:grid-cols-12 md:items-center">
+            <div className="space-y-1 md:col-span-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
                 {activeCell.isToday
                   ? locale === "ne"
                     ? "आजको पञ्चाङ्ग"
-                    : "TODAY'S PANCHANGA"
+                    : "Today's Panchanga"
                   : locale === "ne"
                     ? "चयन गरिएको मिति"
-                    : "SELECTED DATE"}
+                    : "Selected Date"}
               </div>
-              <div className="pt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <div className="text-2xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
                 {locale === "ne"
                   ? `${formatNumberForLocale(view.bsYear, "ne")} ${view.bsMonthNameNe} ${formatNumberForLocale(activeCell.bsDay, "ne")}`
                   : `${view.bsMonthNameEn} ${activeCell.bsDay}, ${view.bsYear} BS`}
               </div>
-              <div className="text-xs text-slate-300">
-                {activeCell.adDateIso} AD ·{" "}
-                {locale === "ne"
-                  ? activeCell.panchanga.pakshaNe
-                  : activeCell.panchanga.pakshaEn}{" "}
-                ·{" "}
-                {locale === "ne" ? activeCell.panchanga.tithiNe : activeCell.panchanga.tithiEn}
-              </div>
+              <div className="text-xs text-[var(--color-text-muted)]">{activeCell.adDateIso} AD</div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4 md:col-span-7">
-              <div className="rounded-[var(--radius-sm)] bg-white/10 p-3">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-slate-300">
-                  <Moon className="h-3 w-3 text-[var(--color-accent)]" />
+            <div className="grid grid-cols-2 gap-4 border-t border-[var(--color-border)] pt-4 text-xs sm:grid-cols-4 md:col-span-8 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)]">
                   {locale === "ne" ? "पक्ष र तिथि" : "Paksha & Tithi"}
                 </div>
-                <div className="mt-1 font-bold text-white">
+                <div className="mt-1 font-bold text-[var(--color-text-primary)]">
                   {locale === "ne" ? activeCell.panchanga.pakshaNe : activeCell.panchanga.pakshaEn}
                 </div>
-                <div className="text-[11px] text-[var(--color-accent)]">
+                <div className="text-[11px] text-[var(--color-text-secondary)]">
                   {locale === "ne" ? activeCell.panchanga.tithiNe : activeCell.panchanga.tithiEn}
                 </div>
               </div>
 
-              <div className="rounded-[var(--radius-sm)] bg-white/10 p-3">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-slate-300">
-                  <Sparkles className="h-3 w-3 text-[var(--color-accent)]" />
-                  {locale === "ne" ? "ग्रह र राशि" : "Graha & Rashi"}
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                  {locale === "ne" ? "ग्रह र चन्द्र राशि" : "Graha & Moon Sign"}
                 </div>
-                <div className="mt-1 font-bold text-white">
+                <div className="mt-1 font-bold text-[var(--color-text-primary)]">
                   {locale === "ne" ? activeCell.panchanga.grahaNe : activeCell.panchanga.grahaEn}
                 </div>
-                <div className="text-[11px] text-slate-300">
+                <div className="text-[11px] text-[var(--color-text-secondary)]">
                   {locale === "ne"
-                    ? `चन्द्र: ${activeCell.panchanga.chandraRashiNe}`
-                    : `Moon: ${activeCell.panchanga.chandraRashiEn}`}
+                    ? activeCell.panchanga.chandraRashiNe
+                    : activeCell.panchanga.chandraRashiEn}
                 </div>
               </div>
 
-              <div className="rounded-[var(--radius-sm)] bg-white/10 p-3">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-slate-300">
-                  <Sun className="h-3 w-3 text-[var(--color-accent)]" />
-                  {locale === "ne" ? "सूर्य राशि" : "Surya Rashi"}
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                  {locale === "ne" ? "सूर्य राशि / सूर्योदय" : "Sun Sign / Rise-Set"}
                 </div>
-                <div className="mt-1 font-bold text-white">
+                <div className="mt-1 font-bold text-[var(--color-text-primary)]">
                   {locale === "ne"
                     ? activeCell.panchanga.suryaRashiNe
                     : activeCell.panchanga.suryaRashiEn}
                 </div>
-                <div className="text-[11px] text-slate-300">
-                  {activeCell.panchanga.sunrise} / {activeCell.panchanga.sunset}
+                <div className="font-mono text-[11px] text-[var(--color-text-secondary)]">
+                  {activeCell.panchanga.sunrise} · {activeCell.panchanga.sunset}
                 </div>
               </div>
 
-              <div className="rounded-[var(--radius-sm)] bg-white/10 p-3">
-                <div className="text-[10px] uppercase text-slate-300">
-                  {locale === "ne" ? "आजको साइत" : "Day Sait"}
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                  {locale === "ne" ? "शुभ साइत" : "Shubha Sait"}
                 </div>
-                <div className="mt-1 font-bold text-[var(--color-accent)]">
+                <div className="mt-1 font-bold text-[var(--color-primary)]">
                   {activeCell.saitTags.length > 0
                     ? activeCell.saitTags
                         .map((k) => SAIT_LABELS[k as keyof typeof SAIT_LABELS]?.[locale] ?? k)
@@ -299,29 +290,29 @@ export function NepaliCalendar({
           </div>
 
           {activeCell.events.length > 0 && (
-            <div className="border-t border-white/10 bg-black/15 px-6 py-3 text-xs">
+            <div className="mt-4 space-y-1.5 border-t border-[var(--color-border)] pt-3 text-xs">
               {activeCell.events.map((ev) => (
                 <div key={ev.id} className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-[3px] px-2 py-0.5 text-[10px] font-bold ${
                       ev.isPublicHoliday
-                        ? "bg-red-500/90 text-white"
-                        : "bg-[var(--color-accent)] text-[#010f4e]"
+                        ? "bg-[var(--color-danger-subtle)] text-[var(--color-danger)]"
+                        : "bg-[var(--color-accent-subtle)] text-[var(--color-accent-foreground)]"
                     }`}
                   >
                     {ev.isPublicHoliday
                       ? locale === "ne"
-                        ? "सरकारी बिदा"
-                        : "OFFICIAL HOLIDAY"
+                        ? "नेपाल सरकार बिदा"
+                        : "Official Govt Holiday"
                       : locale === "ne"
                         ? "पर्व / सामुदायिक"
-                        : "OBSERVANCE"}
+                        : "Observance"}
                   </span>
-                  <span className="font-semibold text-white">
+                  <span className="font-bold text-[var(--color-text-primary)]">
                     {locale === "ne" ? ev.titleNe : ev.titleEn}
                   </span>
                   {(ev.descriptionNe || ev.descriptionEn) && (
-                    <span className="text-slate-300">
+                    <span className="text-[var(--color-text-secondary)]">
                       — {locale === "ne" ? ev.descriptionNe : ev.descriptionEn}
                     </span>
                   )}
@@ -332,10 +323,10 @@ export function NepaliCalendar({
         </section>
       )}
 
-      {/* Main 12-Column Grid: Calendar (7) + Holidays & Shubha Sait (5) */}
+      {/* Main 12-Column Editorial Layout */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Interactive Full Month Calendar */}
-        <section className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5 lg:col-span-7">
+        {/* Clean Calendar Grid */}
+        <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <button
               type="button"
@@ -347,16 +338,16 @@ export function NepaliCalendar({
               <ChevronLeft className="h-4 w-4" />
             </button>
             <div className="text-center">
-              <div className="text-lg font-extrabold text-[var(--color-text-primary)]">
+              <h2 className="text-lg font-extrabold tracking-tight text-[var(--color-text-primary)]">
                 {locale === "ne"
                   ? `${view.bsMonthNameNe} ${formatNumberForLocale(view.bsYear, "ne")}`
                   : `${view.bsMonthNameEn} ${view.bsYear} BS`}
-              </div>
-              <div className="text-xs text-[var(--color-text-muted)]">
+              </h2>
+              <p className="text-xs text-[var(--color-text-muted)]">
                 {locale === "ne"
-                  ? "विवरण हेर्न कुनै पनि मितिमा क्लिक गर्नुहोस्"
-                  : "Click any date to inspect Panchanga, holidays & Sait"}
-              </div>
+                  ? "पञ्चाङ्ग र बिदा हेर्न मिति छान्नुहोस्"
+                  : "Select any date to view Panchanga & holiday details"}
+              </p>
             </div>
             <button
               type="button"
@@ -387,7 +378,7 @@ export function NepaliCalendar({
             {Array.from({ length: view.leadingEmptyCells }).map((_, idx) => (
               <div
                 key={`empty-${idx}`}
-                className="min-h-16 border-b border-r border-[var(--color-border)] bg-[var(--color-surface)]/40"
+                className="min-h-16 border-b border-r border-[var(--color-border)] bg-[var(--color-surface)]/35"
               />
             ))}
 
@@ -405,32 +396,34 @@ export function NepaliCalendar({
                       : isSelected
                         ? "bg-[var(--color-primary)] text-white"
                         : isOfficial
-                          ? "bg-[var(--color-danger-subtle)]/40 text-[var(--color-danger)] hover:bg-[var(--color-surface)]"
+                          ? "bg-[var(--color-surface)]/60 text-[var(--color-danger)] hover:bg-[var(--color-surface)]"
                           : "bg-[var(--color-bg)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]"
                   }`}
                 >
                   <span className="text-sm font-bold leading-none">
                     {formatNumberForLocale(day.bsDay, locale)}
                   </span>
-                  <span className="mt-1 text-[10px] opacity-75">
+                  <span className="mt-1 text-[10px] opacity-70">
                     {day.adDay} {day.adMonthShort}
                   </span>
-                  <div className="mt-1 flex items-center gap-1">
-                    {day.events.length > 0 && (
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          day.isToday || isSelected ? "bg-current" : "bg-[var(--color-danger)]"
-                        }`}
-                      />
-                    )}
-                    {day.saitTags.length > 0 && (
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          day.isToday ? "bg-[#010f4e]" : "bg-[var(--color-accent)]"
-                        }`}
-                      />
-                    )}
-                  </div>
+                  {(day.events.length > 0 || day.saitTags.length > 0) && (
+                    <div className="mt-1 flex items-center gap-1">
+                      {day.events.length > 0 && (
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            day.isToday || isSelected ? "bg-current" : "bg-[var(--color-danger)]"
+                          }`}
+                        />
+                      )}
+                      {day.saitTags.length > 0 && (
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            day.isToday ? "bg-[#010f4e]" : "bg-[var(--color-accent)]"
+                          }`}
+                        />
+                      )}
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -438,20 +431,19 @@ export function NepaliCalendar({
 
           <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-[var(--color-text-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-accent)]" />
+              <span className="h-2 w-2 rounded-full bg-[var(--color-accent)]" />
               {locale === "ne" ? "आज / शुभ साइत" : "Today / Shubha Sait"}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-danger)]" />
+              <span className="h-2 w-2 rounded-full bg-[var(--color-danger)]" />
               {locale === "ne" ? "सरकारी बिदा / पर्व" : "Official Holiday / Event"}
             </span>
           </div>
         </section>
 
-        {/* Right Panel: Official vs Unofficial Holidays + Shubha Sait + Govt Office Hours */}
+        {/* Right Column: Official & Unofficial Holidays + Shubha Sait + Office Hours */}
         <aside className="space-y-5 lg:col-span-5">
-          {/* Holidays & Events Card */}
-          <section className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+          <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-2.5">
               <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
                 {locale === "ne" ? "सार्वजनिक बिदा र पर्वहरू" : "Holidays & Observances"}
@@ -503,13 +495,13 @@ export function NepaliCalendar({
                         {locale === "ne" ? view.bsMonthNameNe : view.bsMonthNameEn}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-1 text-[11px] text-[var(--color-text-muted)]">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                        className={
                           ev.isPublicHoliday
-                            ? "bg-[var(--color-danger-subtle)] text-[var(--color-danger)]"
-                            : "bg-[var(--color-accent-subtle)] text-[var(--color-accent-foreground)]"
-                        }`}
+                            ? "font-semibold text-[var(--color-danger)]"
+                            : "font-medium text-[var(--color-text-secondary)]"
+                        }
                       >
                         {ev.isPublicHoliday
                           ? locale === "ne"
@@ -530,8 +522,7 @@ export function NepaliCalendar({
             )}
           </section>
 
-          {/* Shubha Sait Card */}
-          <section className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+          <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
             <h2 className="mb-3 border-b border-[var(--color-border)] pb-2 text-sm font-bold text-[var(--color-text-primary)]">
               {locale === "ne"
                 ? `शुभ साइत — ${view.bsMonthNameNe} ${formatNumberForLocale(view.bsYear, "ne")}`
@@ -574,20 +565,16 @@ export function NepaliCalendar({
             <p className="mt-3 border-t border-[var(--color-border)] pt-2 text-[11px] text-[var(--color-text-muted)]">
               {locale === "ne"
                 ? "नोट: व्यक्तिगत जन्मकुण्डली र शुभ मुहूर्तका लागि स्थानीय पञ्चाङ्ग वा ज्योतिषीसँग पुष्टि गर्नुहोस्।"
-                : "Note: Confirm exact ceremonial muhurta with a local panchanga or astrologer for individual horoscopes."}
+                : "Note: Confirm exact ceremonial muhurta with a local panchanga or astrologer."}
             </p>
           </section>
 
-          {/* Nepal Govt Office Hours Card */}
-          <section className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-xs">
-            <div className="mb-2 flex items-center gap-1.5 font-bold text-[var(--color-text-primary)]">
-              <Building2 className="h-4 w-4 text-[var(--color-primary)]" />
-              <span>
-                {locale === "ne"
-                  ? "नेपाल सरकार कार्यालय समय (राजपत्र २०८३)"
-                  : "Nepal Govt Office Hours (2083 Rajpatra)"}
-              </span>
-            </div>
+          <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-xs">
+            <h2 className="mb-2 font-bold text-[var(--color-text-primary)]">
+              {locale === "ne"
+                ? "नेपाल सरकार कार्यालय समय (राजपत्र २०८३)"
+                : "Nepal Govt Office Hours (2083 Rajpatra)"}
+            </h2>
             <ul className="space-y-1 text-[11px] text-[var(--color-text-secondary)]">
               <li>
                 {locale === "ne"
