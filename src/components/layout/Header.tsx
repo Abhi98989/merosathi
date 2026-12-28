@@ -129,10 +129,14 @@ export function Header({
 
           <Link
             href={`/${locale}/patro`}
-            className="mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 py-2 text-xs font-bold text-[var(--color-accent-foreground)] hover:bg-[var(--color-accent-hover)]"
+            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${
+              pathname.startsWith(`/${locale}/patro`)
+                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                : "border-[var(--color-primary)] bg-[var(--color-bg)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
+            }`}
           >
             <CalendarDays className="h-3.5 w-3.5" />
-            <span>{ui.patro}</span>
+            <span>{locale === "ne" ? "पात्रो" : "Patro"}</span>
           </Link>
         </div>
       </div>

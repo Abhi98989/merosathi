@@ -129,7 +129,7 @@ export function MobileBottomNav({
       >
         <nav
           aria-label="Mobile floating navigation"
-          className="pointer-events-auto grid w-full max-w-[320px] grid-cols-3 gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)]/95 p-1.5 shadow-[0_8px_24px_rgba(1,15,78,0.14)] backdrop-blur-xs"
+          className="pointer-events-auto grid w-full max-w-[340px] grid-cols-3 gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)]/95 p-1.5 shadow-[0_8px_24px_rgba(1,15,78,0.14)] backdrop-blur-xs"
         >
           <Link
             href={`/${locale}`}
@@ -157,7 +157,7 @@ export function MobileBottomNav({
             <LayoutGrid
               className={`h-4 w-4 shrink-0 ${isExplore ? "text-[var(--color-accent)]" : ""}`}
             />
-            <span className="truncate">{ui.categories}</span>
+            <span>{locale === "ne" ? "विधा" : "Explore"}</span>
           </button>
 
           <Link
