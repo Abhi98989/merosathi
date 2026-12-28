@@ -85,8 +85,105 @@ export default async function HomePage({
       ? ["डिजिटल नेपाल", "नेपाल पर्यटन", "शिक्षा", "स्वास्थ्य", "नेपाली पात्रो"]
       : ["Digital Nepal", "Nepal Tourism", "Education", "Health", "Nepali Patro"];
 
+  const featureCards =
+    lang === "ne"
+      ? [
+          {
+            title: "नेपाली पात्रो",
+            sub: "पञ्चाङ्ग र बिदा",
+            href: "/ne/patro",
+            icon: "/brand/features/patro.svg",
+          },
+          {
+            title: "मौसम",
+            sub: "७७ जिल्लाको नक्सा",
+            href: "/ne/weather",
+            icon: "/brand/features/weather.svg",
+          },
+          {
+            title: "स्वास्थ्य",
+            sub: "विश्वसनीय जानकारी",
+            href: "/ne/categories/swasthya",
+            icon: "/brand/features/health.svg",
+          },
+          {
+            title: "शिक्षा",
+            sub: "अध्ययन र छात्रवृत्ति",
+            href: "/ne/categories/siksha",
+            icon: "/brand/features/education.svg",
+          },
+          {
+            title: "पर्यटन",
+            sub: "सम्पदा र गन्तव्य",
+            href: "/ne/categories/paryatan",
+            icon: "/brand/features/tourism.svg",
+          },
+          {
+            title: "नेपाल भ्रमण",
+            sub: "यात्रा र मार्गदर्शिका",
+            href: "/ne/categories/yatra",
+            icon: "/brand/features/explore-nepal.svg",
+          },
+        ]
+      : [
+          {
+            title: "Patro",
+            sub: "Panchanga & Holidays",
+            href: "/en/patro",
+            icon: "/brand/features/patro.svg",
+          },
+          {
+            title: "Weather",
+            sub: "77-District Map",
+            href: "/en/weather",
+            icon: "/brand/features/weather.svg",
+          },
+          {
+            title: "Health",
+            sub: "Trusted Wellness",
+            href: "/en/categories/health",
+            icon: "/brand/features/health.svg",
+          },
+          {
+            title: "Education",
+            sub: "Study & Scholarships",
+            href: "/en/categories/education",
+            icon: "/brand/features/education.svg",
+          },
+          {
+            title: "Tourism",
+            sub: "Heritage & Treks",
+            href: "/en/categories/tourism",
+            icon: "/brand/features/tourism.svg",
+          },
+          {
+            title: "Explore Nepal",
+            sub: "Routes & Travel",
+            href: "/en/categories/travel",
+            icon: "/brand/features/explore-nepal.svg",
+          },
+        ];
+
   return (
     <div className="mds-fade-in space-y-8">
+      {/* 0. CLEAN BRAND FEATURE STRIP (6 CORE PILLARS) */}
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        {featureCards.map((fc) => (
+          <Link
+            key={fc.href}
+            href={fc.href}
+            className="mds-interactive mds-press group flex flex-col items-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-3.5 text-center hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={fc.icon} alt={fc.title} className="h-11 w-11 object-contain" />
+            <div className="mt-2 text-xs font-extrabold text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)]">
+              {fc.title}
+            </div>
+            <div className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">{fc.sub}</div>
+          </Link>
+        ))}
+      </section>
+
       {/* 1. HERO EDITORIAL GRID */}
       {heroCard && (
         <section className="grid gap-6 lg:grid-cols-12">

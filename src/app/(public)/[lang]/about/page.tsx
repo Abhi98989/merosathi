@@ -149,19 +149,22 @@ export default async function AboutPage({
         </div>
       </section>
 
-      {/* Founder Note */}
+      {/* Founder Note — Arjun Sharma */}
       <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 sm:p-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/logo.png"
-            alt="Mero Digital Sathi"
-            className="h-16 w-16 shrink-0 rounded-full border border-[var(--color-border)] object-contain p-1"
+            src="/brand/founder-arjun-sharma.png"
+            alt={lang === "ne" ? "अर्जुन शर्मा — संस्थापक, मेरो डिजिटल साथी" : "Arjun Sharma — Founder, Mero Digital Sathi"}
+            className="h-24 w-24 shrink-0 rounded-full border-2 border-[var(--color-accent)] object-cover sm:h-28 sm:w-28"
           />
           <div className="flex-1 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-              {lang === "ne" ? "संस्थापकको सन्देश" : "Founder's Note"}
+              {lang === "ne" ? "संस्थापक · मेरो डिजिटल साथी" : "Founder · Mero Digital Sathi"}
             </div>
+            <h2 className="text-xl font-extrabold tracking-tight text-[var(--color-text-primary)]">
+              {lang === "ne" ? "अर्जुन शर्मा" : "Arjun Sharma"}
+            </h2>
             <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
               {lang === "ne"
                 ? "हरेक नेपाली नागरिक र विद्यार्थीलाई दैनिक आवश्यक पर्ने सही जानकारी खोज्न दर्जनौं वेबसाइट धाउनु नपरोस् भन्ने सोचका साथ मेरो डिजिटल साथी निर्माण गरिएको हो।"
