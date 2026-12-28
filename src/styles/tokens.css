@@ -1,0 +1,161 @@
+/* ============================================================================
+ * Mero Digital Sathi — Verified Brand Design Tokens & Motion System
+ * Sampled directly from official Mero Digital Sathi logo:
+ *   - Brand Blue (Primary)     : #0331A0 (Digital) / #0153DB (M emblem)
+ *   - Golden Yellow (Highlight): #F9CE03 (Sathi pill) / #F8C104 (swoosh)
+ *   - Deep Navy (Text / Dark)  : #010F4E (Sathi text) / #031E6D (Mero text)
+ *   - White (Background)       : #FFFFFF
+ *   - Light Grey (Surface)     : #F4F6FA
+ *   - Slate (Secondary Text)   : #475569
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand Palette — Sampled from Official Logo */
+  --color-primary: #0331a0;
+  --color-primary-hover: #02247a;
+  --color-primary-bright: #0153db;
+  --color-primary-subtle: #e8effc;
+  --color-primary-foreground: #ffffff;
+
+  --color-accent: #f9ce03;
+  --color-accent-hover: #e5b600;
+  --color-accent-subtle: #fff9d6;
+  --color-accent-foreground: #010f4e;
+
+  /* Surfaces & Neutrals */
+  --color-bg: #ffffff;
+  --color-surface: #f4f6fa;
+  --color-surface-elevated: #ffffff;
+  --color-surface-muted: #e9eef6;
+
+  /* Typography */
+  --color-text-primary: #010f4e;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+
+  /* Borders & Rings */
+  --color-border: #dce3ee;
+  --color-border-strong: #c2cde0;
+  --color-focus-ring: #0153db;
+
+  /* Semantic Status */
+  --color-success: #15803d;
+  --color-success-subtle: #ecfdf3;
+  --color-warning: #b45309;
+  --color-warning-subtle: #fffbeb;
+  --color-danger: #b91c1c;
+  --color-danger-subtle: #fef2f2;
+
+  /* Controlled Editorial Geometry & Elevation */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-subtle: 0 1px 2px rgba(1, 15, 78, 0.06);
+
+  /* Centralized Motion System */
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 260ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 8px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand Palette (Dark Accessible) */
+  --color-primary: #4f8ff7;
+  --color-primary-hover: #73a8ff;
+  --color-primary-bright: #60a5fa;
+  --color-primary-subtle: #11224a;
+  --color-primary-foreground: #060d24;
+
+  --color-accent: #f9ce03;
+  --color-accent-hover: #fcd609;
+  --color-accent-subtle: #2e2604;
+  --color-accent-foreground: #010f4e;
+
+  /* Surfaces & Neutrals (Deep Navy Base) */
+  --color-bg: #060d24;
+  --color-surface: #0b1636;
+  --color-surface-elevated: #11204a;
+  --color-surface-muted: #172a5c;
+
+  /* Typography */
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+
+  /* Borders & Rings */
+  --color-border: #1e3163;
+  --color-border-strong: #2d4687;
+  --color-focus-ring: #f9ce03;
+
+  /* Semantic Status */
+  --color-success: #4ade80;
+  --color-success-subtle: #0c2918;
+  --color-warning: #fbbf24;
+  --color-warning-subtle: #2c2108;
+  --color-danger: #f87171;
+  --color-danger-subtle: #2f1215;
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Restrained Editorial Motion Utilities */
+@keyframes mdsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mdsDrawerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-distance-md) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mds-fade-in {
+  animation: mdsFadeIn var(--motion-base) var(--ease-enter) both;
+}
+
+.mds-drawer-enter {
+  animation: mdsDrawerEnter var(--motion-base) var(--ease-enter) both;
+}
+
+.mds-interactive {
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

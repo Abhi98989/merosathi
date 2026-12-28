@@ -1,0 +1,384 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Language {
+  NE
+  EN
+}
+
+enum ArticleStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum RoleName {
+  ADMIN
+  EDITOR
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+}
+
+enum CalendarEventType {
+  FESTIVAL
+  PUBLIC_HOLIDAY
+  OBSERVANCE
+  CUSTOM
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        RoleName         @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id            String                   @id @default(cuid())
+  key           String                   @unique
+  description   String?
+  createdAt     DateTime                 @default(now())
+  roles         RolePermission[]
+  userOverrides UserPermissionOverride[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserPermissionOverride {
+  userId       String
+  permissionId String
+  granted      Boolean    @default(true)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId])
+}
+
+model User {
+  id                  String                   @id @default(cuid())
+  email               String                   @unique
+  name                String
+  passwordHash        String
+  isActive            Boolean                  @default(true)
+  roleId              String
+  role                Role                     @relation(fields: [roleId], references: [id])
+  lastLoginAt         DateTime?
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  sessions            Session[]
+  permissionOverrides UserPermissionOverride[]
+  createdArticles     Article[]                @relation("ArticleCreatedBy")
+  updatedArticles     Article[]                @relation("ArticleUpdatedBy")
+  uploadedMedia       Media[]
+  calendarEvents      CalendarEvent[]
+  auditLogs           AuditLog[]
+
+  @@index([roleId])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Media {
+  id              String               @id @default(cuid())
+  filename        String
+  originalName    String
+  mimeType        String
+  sizeBytes       Int
+  width           Int?
+  height          Int?
+  storageProvider StorageProvider      @default(LOCAL)
+  storageKey      String               @unique
+  url             String
+  altTextNe       String?
+  altTextEn       String?
+  captionNe       String?
+  captionEn       String?
+  uploadedById    String?
+  uploadedBy      User?                @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  featuredIn      Article[]            @relation("ArticleFeaturedImage")
+  ogIn            ArticleTranslation[] @relation("ArticleTranslationOgImage")
+  articleGallery  ArticleMedia[]
+  authorAvatars   Author[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([mimeType])
+}
+
+model Author {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  nameNe        String
+  nameEn        String
+  roleNe        String?
+  roleEn        String?
+  bioNe         String?
+  bioEn         String?
+  email         String?
+  avatarMediaId String?
+  avatarMedia   Media?    @relation(fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  socialLinks   Json?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  articles      Article[]
+
+  @@index([isActive])
+}
+
+model Category {
+  id           String                @id @default(cuid())
+  parentId     String?
+  parent       Category?             @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Category[]            @relation("CategoryHierarchy")
+  sortOrder    Int                   @default(0)
+  isActive     Boolean               @default(true)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  translations CategoryTranslation[]
+  articles     Article[]
+
+  @@index([isActive, sortOrder])
+  @@index([parentId])
+}
+
+model CategoryTranslation {
+  id             String   @id @default(cuid())
+  categoryId     String
+  category       Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  language       Language
+  name           String
+  slug           String
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([categoryId, language])
+  @@unique([language, slug])
+  @@index([language])
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  nameNe    String
+  nameEn    String
+  slugNe    String       @unique
+  slugEn    String       @unique
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  articles  ArticleTag[]
+}
+
+model Article {
+  id              String               @id @default(cuid())
+  status          ArticleStatus        @default(DRAFT)
+  isFeatured      Boolean              @default(false)
+  featuredOrder   Int                  @default(0)
+  categoryId      String
+  category        Category             @relation(fields: [categoryId], references: [id])
+  authorId        String
+  author          Author               @relation(fields: [authorId], references: [id])
+  featuredImageId String?
+  featuredImage   Media?               @relation("ArticleFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  youtubeEmbeds   Json?
+  publishedAt     DateTime?
+  createdById     String?
+  createdBy       User?                @relation("ArticleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById     String?
+  updatedBy       User?                @relation("ArticleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  translations    ArticleTranslation[]
+  tags            ArticleTag[]
+  gallery         ArticleMedia[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId, status, publishedAt(sort: Desc)])
+  @@index([authorId, status])
+  @@index([isFeatured, status, featuredOrder, publishedAt(sort: Desc)])
+}
+
+model ArticleTranslation {
+  id                 String   @id @default(cuid())
+  articleId          String
+  article            Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  language           Language
+  title              String
+  slug               String
+  excerpt            String
+  content            String
+  seoTitle           String?
+  seoDescription     String?
+  ogImageId          String?
+  ogImage            Media?   @relation("ArticleTranslationOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  canonicalUrl       String?
+  readingTimeMinutes Int      @default(1)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([articleId, language])
+  @@unique([language, slug])
+  @@index([language])
+  @@index([language, title])
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+}
+
+model ArticleMedia {
+  id        String   @id @default(cuid())
+  articleId String
+  mediaId   String
+  sortOrder Int      @default(0)
+  captionNe String?
+  captionEn String?
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, mediaId])
+  @@index([articleId, sortOrder])
+}
+
+model WebsiteSettings {
+  id                      String   @id @default("default")
+  siteNameNe              String   @default("मेरो डिजिटल साथी")
+  siteNameEn              String   @default("Mero Digital Sathi")
+  taglineNe               String   @default("नेपालको भरपर्दो डिजिटल सूचना र ज्ञानको साथी")
+  taglineEn               String   @default("Nepal's Trusted Bilingual Digital Information Platform")
+  descriptionNe           String?
+  descriptionEn           String?
+  logoUrl                 String?
+  faviconUrl              String?
+  contactEmail            String?
+  contactPhone            String?
+  addressNe               String?
+  addressEn               String?
+  socialLinks             Json?
+  defaultWeatherDistrict  String   @default("kathmandu")
+  weatherCacheTtlMinutes  Int      @default(30)
+  weatherProvider         String   @default("open-meteo")
+  defaultLanguage         Language @default(NE)
+  updatedAt               DateTime @updatedAt
+}
+
+model WeatherDistrict {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  nameEn         String
+  nameNe         String
+  provinceNumber Int
+  provinceEn     String
+  provinceNe     String
+  headquartersEn String
+  latitude       Float
+  longitude      Float
+  isDefault      Boolean       @default(false)
+  isActive       Boolean       @default(true)
+  cache          WeatherCache?
+
+  @@index([provinceNumber])
+  @@index([isActive, nameEn])
+}
+
+model WeatherCache {
+  id              String          @id @default(cuid())
+  districtId      String          @unique
+  district        WeatherDistrict @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  provider        String
+  temperatureC    Float
+  feelsLikeC      Float?
+  humidity        Int?
+  windSpeedKmh    Float?
+  precipitationMm Float?
+  weatherCode     Int
+  conditionEn     String
+  conditionNe     String
+  isDay           Boolean         @default(true)
+  rawPayload      Json?
+  fetchedAt       DateTime        @default(now())
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+}
+
+model CalendarEvent {
+  id              String            @id @default(cuid())
+  bsYear          Int
+  bsMonth         Int
+  bsDay           Int
+  adDate          DateTime?
+  titleNe         String
+  titleEn         String
+  descriptionNe   String?
+  descriptionEn   String?
+  eventType       CalendarEventType @default(FESTIVAL)
+  isPublicHoliday Boolean           @default(false)
+  createdById     String?
+  createdBy       User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([bsYear, bsMonth, bsDay])
+  @@index([adDate])
+  @@index([isPublicHoliday])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([userId])
+  @@index([entityType, entityId])
+}

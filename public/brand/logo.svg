@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Mero Digital Sathi">
+  <rect x="2" y="2" width="44" height="44" rx="8" fill="#0f4c81" />
+  <path d="M12 33V15h4.5l7.5 11.2L31.5 15H36v18h-4.2V21.8L25.4 31h-2.8l-6.4-9.2V33H12z" fill="#ffffff" />
+  <rect x="12" y="36" width="24" height="3.2" rx="1.6" fill="#f4b400" />
+</svg>
