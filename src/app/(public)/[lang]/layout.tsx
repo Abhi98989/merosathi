@@ -6,6 +6,8 @@ import { convertAdToBs } from "@/modules/nepali-calendar/service";
 import { buildOrganizationJsonLd } from "@/modules/seo/service";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { ScrollToTopButton } from "@/components/controls/ScrollToTopButton";
 
 export const revalidate = 60;
 
@@ -56,7 +58,7 @@ export default async function PublicLocaleLayout({
         categories={categories}
         todayLabel={todayLabel}
       />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:py-8 lg:pb-8">
         {children}
       </main>
       <Footer
@@ -66,6 +68,8 @@ export default async function PublicLocaleLayout({
         contactEmail={settings.contactEmail}
         address={address}
       />
+      <ScrollToTopButton locale={lang} />
+      <MobileBottomNav locale={lang} categories={categories} />
     </div>
   );
 }

@@ -74,7 +74,7 @@ export default async function CategoryPage({
     .filter((c): c is NonNullable<typeof c> => c !== null);
 
   return (
-    <div className="space-y-6">
+    <div className="mds-fade-in space-y-6">
       <Breadcrumbs
         items={[
           { label: ui.home, href: `/${lang}` },

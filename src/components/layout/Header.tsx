@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { getUiStrings, Locale } from "@/lib/i18n";
-import { MobileNavigation } from "./MobileNavigation";
 import { SearchBar } from "@/components/controls/SearchBar";
 
 export function Header({
@@ -31,14 +30,9 @@ export function Header({
     { href: `/${locale}/weather`, label: ui.weather },
   ];
 
-  const mobileNavItems = [
-    ...navItems,
-    { href: `/${locale}/patro`, label: ui.patro },
-  ];
-
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      {/* Row 1: Clean Utility Bar (Date, Language Pill, Search, Theme) */}
+      {/* Row 1: Clean Utility Bar (Date, Language Pill, Desktop Search) */}
       <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
           <div className="truncate font-medium text-[var(--color-text-secondary)]">
@@ -78,23 +72,15 @@ export function Header({
         </div>
       </div>
 
-      {/* Row 2: Main Masthead & Single-Language Navigation */}
+      {/* Row 2: Clean Masthead (No Mobile Hamburger — Replaced by 3-Option Bottom Nav) */}
       <div className="relative mx-auto max-w-6xl px-4">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <div className="flex items-center md:hidden">
-            <MobileNavigation
-              locale={locale}
-              items={mobileNavItems}
-              searchPlaceholder={ui.searchPlaceholder}
-            />
-          </div>
-
+        <div className="flex h-15 items-center justify-between gap-4 sm:h-16">
           <Link href={`/${locale}`} className="mds-interactive flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/logo.png"
               alt={siteName}
-              className="h-10 w-10 rounded-full object-contain sm:h-11 sm:w-11"
+              className="h-9 w-9 rounded-full object-contain sm:h-11 sm:w-11"
             />
             <div className="leading-none">
               <div className="flex items-center gap-1 text-base font-extrabold tracking-tight">

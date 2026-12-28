@@ -56,7 +56,7 @@ export default async function WeatherPage({
   });
 
   return (
-    <div className="space-y-8">
+    <div className="mds-fade-in space-y-8">
       <Breadcrumbs
         items={[
           { label: ui.home, href: `/${lang}` },

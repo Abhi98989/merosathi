@@ -26,7 +26,7 @@ export function ArticleCard({
   article: EditorialArticleCardData;
 }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] transition-colors hover:border-[var(--color-primary)]">
+    <article className="group mds-interactive flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-primary)]">
       {article.imageUrl && (
         <Link
           href={`/${locale}/articles/${article.slug}`}
@@ -37,7 +37,7 @@ export function ArticleCard({
             src={article.imageUrl}
             alt={article.imageAlt || article.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="mds-img-zoom h-full w-full object-cover"
           />
         </Link>
       )}

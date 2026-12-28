@@ -43,7 +43,7 @@ export default async function AuthorPage({
   const name = lang === "ne" ? author.nameNe : author.nameEn;
 
   return (
-    <div className="space-y-6">
+    <div className="mds-fade-in space-y-6">
       <Breadcrumbs
         items={[
           { label: ui.home, href: `/${lang}` },
