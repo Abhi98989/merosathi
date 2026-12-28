@@ -39,7 +39,7 @@ export function Header({
             {todayLabel}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <div className="inline-flex overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-semibold">
               <Link
                 href="/ne"
@@ -83,7 +83,7 @@ export function Header({
               className="h-9 w-9 rounded-full object-contain sm:h-11 sm:w-11"
             />
             <div className="leading-none">
-              <div className="flex items-center gap-1 text-base font-extrabold tracking-tight">
+              <div className="flex items-center gap-1 text-sm font-extrabold tracking-tight sm:text-base">
                 {locale === "ne" ? (
                   <>
                     <span className="text-[var(--color-primary)]">मेरो डिजिटल</span>

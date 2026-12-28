@@ -326,7 +326,7 @@ export function NepaliCalendar({
       {/* Main 12-Column Editorial Layout */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Clean Calendar Grid */}
-        <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5 lg:col-span-7">
+        <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] p-3.5 sm:p-5 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <button
               type="button"
@@ -390,7 +390,7 @@ export function NepaliCalendar({
                   key={day.bsDay}
                   type="button"
                   onClick={() => setSelectedDay(day.bsDay)}
-                  className={`mds-interactive relative flex min-h-16 flex-col items-center justify-center border-b border-r border-[var(--color-border)] p-1.5 ${
+                  className={`mds-interactive relative flex min-h-13 flex-col items-center justify-center border-b border-r border-[var(--color-border)] p-1 sm:min-h-16 sm:p-1.5 ${
                     day.isToday
                       ? "bg-[var(--color-accent)] text-[var(--color-accent-foreground)]"
                       : isSelected
@@ -404,7 +404,8 @@ export function NepaliCalendar({
                     {formatNumberForLocale(day.bsDay, locale)}
                   </span>
                   <span className="mt-1 text-[10px] opacity-70">
-                    {day.adDay} {day.adMonthShort}
+                    {day.adDay}
+                    <span className="hidden sm:inline"> {day.adMonthShort}</span>
                   </span>
                   {(day.events.length > 0 || day.saitTags.length > 0) && (
                     <div className="mt-1 flex items-center gap-1">

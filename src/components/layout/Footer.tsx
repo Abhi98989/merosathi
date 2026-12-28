@@ -179,7 +179,7 @@ export function Footer({
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-3.5 text-center text-[11px] text-slate-300">
+      <div className="border-t border-white/10 py-3.5 pb-20 text-center text-[11px] text-slate-300 lg:pb-3.5">
         © {year} {ui.copyright}
       </div>
     </footer>

@@ -83,7 +83,7 @@ export function WeatherWidget({
 
         {/* Row 1: District Dropdown + Quick City Pills */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--color-border)] pb-3">
-          <div className="w-44">
+          <div className="w-full sm:w-48">
             <DistrictSelector
               locale={locale}
               districts={NEPAL_77_DISTRICTS}
