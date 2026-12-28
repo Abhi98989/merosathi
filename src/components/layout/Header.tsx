@@ -130,12 +130,12 @@ export function Header({
             })}
           </nav>
 
-          {/* Right Corner Animated Explore Button */}
+          {/* Right Corner Animated Explore Button (Mobile Only) */}
           <button
             type="button"
             onClick={toggleExplore}
             aria-expanded={open}
-            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
+            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold lg:hidden ${
               open
                 ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                 : "border-[var(--color-primary)] bg-[var(--color-bg)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
