@@ -320,7 +320,62 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 4. POPULAR TOPICS STRIP */}
+      {/* 4. WHY MERO DIGITAL SATHI — MINIMAL TRUST STRIP */}
+      <section className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-sm font-extrabold text-[var(--color-text-primary)]">
+              {lang === "ne" ? "किन मेरो डिजिटल साथी?" : "Why Mero Digital Sathi?"}
+            </h2>
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              {lang === "ne"
+                ? "नेपालबाट सुरु, विश्वभरका लागि — डिजिटल नेपाल, सशक्त नेपाल"
+                : "Started in Nepal, built for everyone — Digital Nepal, Stronger Nepal"}
+            </p>
+          </div>
+          <Link
+            href={`/${lang}/about`}
+            className="mds-interactive mds-press rounded-[var(--radius-sm)] border border-[var(--color-primary)] bg-[var(--color-bg)] px-3.5 py-1.5 text-xs font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
+          >
+            {lang === "ne" ? "हाम्रो बारेमा" : "About & Contact"}
+          </Link>
+        </div>
+
+        <div className="mt-4 grid gap-3 border-t border-[var(--color-border)] pt-4 text-xs sm:grid-cols-3">
+          <div className="border-l-2 border-[var(--color-accent)] pl-3">
+            <div className="font-bold text-[var(--color-text-primary)]">
+              {lang === "ne" ? "सबै जानकारी एउटै प्लेटफर्ममा" : "All Useful Info in One Place"}
+            </div>
+            <p className="mt-0.5 text-[var(--color-text-secondary)]">
+              {lang === "ne"
+                ? "शिक्षा, स्वास्थ्य, यात्रा, पर्यटन, मौसम र नेपाली पात्रो।"
+                : "Education, health, travel, tourism, 77-district weather, and Patro."}
+            </p>
+          </div>
+          <div className="border-l-2 border-[var(--color-primary)] pl-3">
+            <div className="font-bold text-[var(--color-text-primary)]">
+              {lang === "ne" ? "सजिलो, सरल र द्विभाषी" : "Simple, Clean & Bilingual"}
+            </div>
+            <p className="mt-0.5 text-[var(--color-text-secondary)]">
+              {lang === "ne"
+                ? "नेपाली र अंग्रेजी दुवै भाषामा मौलिक रूपमा तयार पारिएका लेखहरू।"
+                : "Independently written Nepali and English guides without clutter."}
+            </p>
+          </div>
+          <div className="border-l-2 border-[var(--color-accent)] pl-3">
+            <div className="font-bold text-[var(--color-text-primary)]">
+              {lang === "ne" ? "नेपालदेखि विश्वभरका पाठकका लागि" : "From Nepal to Global Readers"}
+            </div>
+            <p className="mt-0.5 text-[var(--color-text-secondary)]">
+              {lang === "ne"
+                ? "प्रत्यक्ष सम्पर्क र विश्वसनीय सामग्री: +977-9856012911"
+                : "Direct editorial contact and verified updates: +977-9856012911"}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. POPULAR TOPICS STRIP */}
       <section className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-5">
         <span className="mr-1 text-xs font-bold text-[var(--color-text-muted)]">
           {lang === "ne" ? "लोकप्रिय विषयहरू:" : "Popular Topics:"}

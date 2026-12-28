@@ -7,6 +7,7 @@ import { buildOrganizationJsonLd } from "@/modules/seo/service";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { ExploreProvider } from "@/components/layout/ExploreDrawer";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ScrollToTopButton } from "@/components/controls/ScrollToTopButton";
 
@@ -52,25 +53,28 @@ export default async function PublicLocaleLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
-      <Header
-        locale={lang}
-        siteName={siteName}
-        tagline={tagline}
-        categories={categories}
-        todayLabel={todayLabel}
-      />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:py-8 lg:pb-8">
-        <PageTransition>{children}</PageTransition>
-      </main>
-      <Footer
-        locale={lang}
-        siteName={siteName}
-        categories={categories}
-        contactEmail={settings.contactEmail}
-        address={address}
-      />
-      <ScrollToTopButton locale={lang} />
-      <MobileBottomNav locale={lang} categories={categories} />
+      <ExploreProvider locale={lang} categories={categories}>
+        <Header
+          locale={lang}
+          siteName={siteName}
+          tagline={tagline}
+          categories={categories}
+          todayLabel={todayLabel}
+        />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:py-8 lg:pb-8">
+          <PageTransition>{children}</PageTransition>
+        </main>
+        <Footer
+          locale={lang}
+          siteName={siteName}
+          categories={categories}
+          contactEmail={settings.contactEmail}
+          contactPhone={settings.contactPhone}
+          address={address}
+        />
+        <ScrollToTopButton locale={lang} />
+        <MobileBottomNav locale={lang} />
+      </ExploreProvider>
     </div>
   );
 }

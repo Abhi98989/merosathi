@@ -22,7 +22,7 @@ const SOCIAL_LINKS = [
   },
   {
     name: "WhatsApp",
-    href: "https://wa.me/9779800000000",
+    href: "https://wa.me/9779856012911",
     icon: (
       <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
         <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.85L2 22l5.3-1.39A9.9 9.9 0 1 0 12.04 2zm5.77 14.02c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
@@ -45,12 +45,14 @@ export function Footer({
   siteName,
   categories,
   contactEmail,
+  contactPhone,
   address,
 }: {
   locale: Locale;
   siteName: string;
   categories: Array<{ name: string; slug: string }>;
   contactEmail?: string | null;
+  contactPhone?: string | null;
   address?: string | null;
 }) {
   const ui = getUiStrings(locale);
@@ -94,14 +96,24 @@ export function Footer({
           </div>
 
           <div className="space-y-1 text-xs text-slate-300">
-            {address && <p>{address}</p>}
+            <p className="font-medium text-[var(--color-accent)]">
+              {locale === "ne" ? "डिजिटल नेपाल, सशक्त नेपाल" : "Digital Nepal, Stronger Nepal"}
+            </p>
+            {contactPhone && (
+              <p>
+                <a href={`tel:${contactPhone.replace(/\s+/g, "")}`} className="hover:text-[var(--color-accent)]">
+                  {contactPhone}
+                </a>
+              </p>
+            )}
             {contactEmail && (
               <p>
-                <a href={`mailto:${contactEmail}`} className="text-[var(--color-accent)] hover:underline">
+                <a href={`mailto:${contactEmail}`} className="hover:text-[var(--color-accent)] hover:underline">
                   {contactEmail}
                 </a>
               </p>
             )}
+            {address && <p className="text-slate-400">{address}</p>}
           </div>
         </div>
 
@@ -133,6 +145,11 @@ export function Footer({
             <li>
               <Link href={`/${locale}/patro`} className="mds-interactive hover:text-[var(--color-accent)]">
                 {ui.patro}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/about`} className="mds-interactive hover:text-[var(--color-accent)]">
+                {locale === "ne" ? "हाम्रो बारेमा / सम्पर्क" : "About & Contact"}
               </Link>
             </li>
             <li>

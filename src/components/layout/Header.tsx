@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays } from "lucide-react";
+import { Compass } from "lucide-react";
 import { getUiStrings, Locale } from "@/lib/i18n";
 import { SearchBar } from "@/components/controls/SearchBar";
+import { useExplore } from "./ExploreDrawer";
 
 export function Header({
   locale,
@@ -20,19 +21,21 @@ export function Header({
 }) {
   const pathname = usePathname();
   const ui = getUiStrings(locale);
+  const { open, toggleExplore } = useExplore();
 
   const navItems = [
     { href: `/${locale}`, label: ui.home },
-    ...categories.slice(0, 5).map((c) => ({
+    { href: `/${locale}/patro`, label: ui.patro },
+    ...categories.slice(0, 4).map((c) => ({
       href: `/${locale}/categories/${c.slug}`,
       label: c.name,
     })),
-    { href: `/${locale}/weather`, label: ui.weather },
+    { href: `/${locale}/about`, label: locale === "ne" ? "हाम्रो बारेमा" : "About" },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      {/* Row 1: Clean Utility Bar (Date, Language Pill, Desktop Search) */}
+      {/* Row 1: Clean Utility Bar */}
       <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
           <div className="truncate font-medium text-[var(--color-text-secondary)]">
@@ -72,9 +75,9 @@ export function Header({
         </div>
       </div>
 
-      {/* Row 2: Clean Masthead (No Mobile Hamburger — Replaced by 3-Option Bottom Nav) */}
+      {/* Row 2: Clean Masthead + Pill Nav + Animated Right-Corner Explore Trigger */}
       <div className="relative mx-auto max-w-6xl px-4">
-        <div className="flex h-15 items-center justify-between gap-4 sm:h-16">
+        <div className="flex h-15 items-center justify-between gap-3 sm:h-16">
           <Link href={`/${locale}`} className="mds-interactive flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -108,14 +111,14 @@ export function Header({
             </div>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1.5 lg:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`mds-interactive mds-press rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+                  className={`mds-interactive mds-press rounded-full px-3 py-1.5 text-sm font-semibold ${
                     active
                       ? "bg-[var(--color-primary-subtle)] text-[var(--color-primary)]"
                       : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
@@ -127,17 +130,22 @@ export function Header({
             })}
           </nav>
 
-          <Link
-            href={`/${locale}/patro`}
-            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${
-              pathname.startsWith(`/${locale}/patro`)
+          {/* Right Corner Animated Explore Button */}
+          <button
+            type="button"
+            onClick={toggleExplore}
+            aria-expanded={open}
+            className={`mds-interactive mds-press inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
+              open
                 ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                 : "border-[var(--color-primary)] bg-[var(--color-bg)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
             }`}
           >
-            <CalendarDays className="h-3.5 w-3.5" />
-            <span>{locale === "ne" ? "पात्रो" : "Patro"}</span>
-          </Link>
+            <Compass
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+            />
+            <span>{locale === "ne" ? "अन्वेषण" : "Explore"}</span>
+          </button>
         </div>
       </div>
     </header>

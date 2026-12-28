@@ -167,6 +167,21 @@
   animation: mdsSheetEnter 220ms var(--ease-enter) both;
 }
 
+@keyframes mdsDrawerRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mds-drawer-right {
+  animation: mdsDrawerRight 240ms var(--ease-enter) both;
+}
+
 .mds-drawer-enter {
   animation: mdsDrawerEnter var(--motion-base) var(--ease-enter) both;
 }
