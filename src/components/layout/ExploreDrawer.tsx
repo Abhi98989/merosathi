@@ -5,8 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
-  CalendarDays,
-  CloudSun,
   Info,
   Mail,
   Phone,
@@ -147,60 +145,84 @@ export function ExploreProvider({
                 </div>
               </Link>
 
-              {/* Daily Nepal Utilities */}
+              {/* Vibrant 6-Pillar Feature Grid inside Explore */}
               <div className="space-y-2">
                 <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
-                  {locale === "ne" ? "दैनिक नेपाल सेवा" : "Daily Nepal Utilities"}
+                  {locale === "ne" ? "मुख्य सुविधा र विधाहरू" : "Key Features & Pillars"}
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Link
-                    href={`/${locale}/patro`}
-                    onClick={() => setOpen(false)}
-                    className="mds-interactive mds-press rounded-[var(--radius-sm)] border border-[var(--color-accent)] bg-[var(--color-accent-subtle)] p-3"
-                  >
-                    <CalendarDays className="h-4 w-4 text-[var(--color-accent-foreground)]" />
-                    <div className="mt-2 text-xs font-extrabold text-[var(--color-accent-foreground)]">
-                      {ui.patro}
-                    </div>
-                    <div className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">
-                      {locale === "ne" ? "पञ्चाङ्ग, बिदा र मौसम" : "Panchanga & Weather"}
-                    </div>
-                  </Link>
-
-                  <Link
-                    href={`/${locale}/weather`}
-                    onClick={() => setOpen(false)}
-                    className="mds-interactive mds-press rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 hover:border-[var(--color-primary)]"
-                  >
-                    <CloudSun className="h-4 w-4 text-[var(--color-primary)]" />
-                    <div className="mt-2 text-xs font-extrabold text-[var(--color-text-primary)]">
-                      {ui.weather}
-                    </div>
-                    <div className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">
-                      {locale === "ne" ? "७७ जिल्लाको नक्सा" : "77-District Map"}
-                    </div>
-                  </Link>
+                  {[
+                    {
+                      title: locale === "ne" ? "नेपाली पात्रो" : "Patro",
+                      sub: locale === "ne" ? "पञ्चाङ्ग र बिदा" : "Panchanga & Weather",
+                      href: `/${locale}/patro`,
+                      icon: "/brand/features/patro.svg",
+                    },
+                    {
+                      title: locale === "ne" ? "मौसम" : "Weather",
+                      sub: locale === "ne" ? "७७ जिल्लाको नक्सा" : "77-District Map",
+                      href: `/${locale}/weather`,
+                      icon: "/brand/features/weather.svg",
+                    },
+                    {
+                      title: locale === "ne" ? "स्वास्थ्य" : "Health",
+                      sub: locale === "ne" ? "विश्वसनीय जानकारी" : "Trusted Wellness",
+                      href: `/${locale}/categories/${locale === "ne" ? "swasthya" : "health"}`,
+                      icon: "/brand/features/health.svg",
+                    },
+                    {
+                      title: locale === "ne" ? "शिक्षा" : "Education",
+                      sub: locale === "ne" ? "अध्ययन र छात्रवृत्ति" : "Study & Scholarships",
+                      href: `/${locale}/categories/${locale === "ne" ? "siksha" : "education"}`,
+                      icon: "/brand/features/education.svg",
+                    },
+                    {
+                      title: locale === "ne" ? "पर्यटन" : "Tourism",
+                      sub: locale === "ne" ? "सम्पदा र गन्तव्य" : "Heritage & Treks",
+                      href: `/${locale}/categories/${locale === "ne" ? "paryatan" : "tourism"}`,
+                      icon: "/brand/features/tourism.svg",
+                    },
+                    {
+                      title: locale === "ne" ? "नेपाल भ्रमण" : "Explore Nepal",
+                      sub: locale === "ne" ? "यात्रा र मार्गदर्शिका" : "Routes & Travel",
+                      href: `/${locale}/categories/${locale === "ne" ? "yatra" : "travel"}`,
+                      icon: "/brand/features/explore-nepal.svg",
+                    },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="mds-interactive mds-press group flex flex-col items-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-3 text-center hover:border-[var(--color-primary)] hover:bg-[var(--color-bg)]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.icon} alt={item.title} className="h-10 w-10 object-contain" />
+                      <div className="mt-1.5 text-xs font-extrabold text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)]">
+                        {item.title}
+                      </div>
+                      <div className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">
+                        {item.sub}
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </div>
 
-              {/* Categories */}
-              <div className="space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
-                  {ui.categories}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
+              {/* Remaining Categories if any */}
+              {categories.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
                   {categories.map((cat) => (
                     <Link
                       key={cat.slug}
                       href={`/${locale}/categories/${cat.slug}`}
                       onClick={() => setOpen(false)}
-                      className="mds-interactive mds-press rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2.5 text-xs font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-subtle)] hover:text-[var(--color-primary)]"
+                      className="mds-interactive rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
                     >
                       {cat.name}
                     </Link>
                   ))}
                 </div>
-              </div>
+              )}
 
               {/* Separate About & Contact */}
               <div className="space-y-1.5 border-t border-[var(--color-border)] pt-4">
