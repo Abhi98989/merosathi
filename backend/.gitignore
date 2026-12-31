@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+*.md
+!README.md
+uploads/*
+!uploads/.gitkeep
+backups/
+*.log
+coverage/

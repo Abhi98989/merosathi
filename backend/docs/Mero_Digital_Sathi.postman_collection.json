@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "Mero Digital Sathi Backend API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@merodigitalsathi.com\",\n  \"password\": \"ChangeMe!StrongPass2026\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth — Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Public — List Categories",
+      "request": { "method": "GET", "url": "{{baseUrl}}/categories" }
+    },
+    {
+      "name": "Public — List Posts (NE)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/posts?lang=ne&page=1&limit=10" }
+    },
+    {
+      "name": "Public — Get Post by Slug",
+      "request": { "method": "GET", "url": "{{baseUrl}}/posts/visit-mustang?lang=en" }
+    },
+    {
+      "name": "Admin — Create Bilingual Post",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/admin/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category_id\": \"<category-uuid>\",\n  \"status\": \"draft\",\n  \"translations\": [\n    {\n      \"language_code\": \"en\",\n      \"title\": \"Visit Mustang 2026\",\n      \"slug\": \"visit-mustang-2026\",\n      \"excerpt\": \"Practical travel guide\",\n      \"content\": \"<p>Mustang travel details...</p>\"\n    },\n    {\n      \"language_code\": \"ne\",\n      \"title\": \"मुस्ताङ भ्रमण २०२६\",\n      \"slug\": \"mustang-bhraman-2026\",\n      \"excerpt\": \"व्यावहारिक यात्रा गाइड\",\n      \"content\": \"<p>मुस्ताङ यात्रा विवरण...</p>\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin — Upload Media",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/media",
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "file", "type": "file", "src": "" }]
+        }
+      }
+    }
+  ]
+}

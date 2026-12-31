@@ -3,21 +3,32 @@ node_modules/
 .pnp
 .pnp.*
 
-# Next.js
+# Next.js & Backend builds
 .next/
 out/
 build/
+backend/dist/
 
-# Environment
+# Environment (ignore all .env files everywhere)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+**/.env
+**/.env.*
 
-# Uploads (local development & runtime)
+# Markdown docs (ignore all .md except README.md)
+*.md
+!README.md
+!backend/README.md
+
+# Local agent / workspace metadata
+.agent/
+
+# Uploads & backups (local development & runtime)
 public/uploads/*
 !public/uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/backups/
 
 # Logs & misc
 npm-debug.log*
