@@ -18,7 +18,7 @@ import { validateParams, validateQuery } from "./middleware/validate.middleware"
 import { authRoutes } from "./modules/auth/auth.routes";
 import { adminProfileRoutes, adminUserRoutes } from "./modules/users/user.routes";
 import { adminDashboardRoutes } from "./modules/dashboard/dashboard.routes";
-import { adminSettingsRoutes } from "./modules/settings/settings.routes";
+import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
 import {
   adminCategoryRoutes,
   publicCategoryRoutes,
@@ -104,6 +104,9 @@ export function createApp() {
 
   // Authentication (private, never cached)
   app.use("/api/v1/auth", privateNoStore, authRoutes);
+
+  // Public Settings (HTTP cached)
+  app.use("/api/v1/settings", publicCacheControl(300, 600), publicSettingsRoutes);
 
   // Public Categories + Category Posts (HTTP cached, language-varied)
   app.use("/api/v1/categories", publicCacheControl(120, 600), publicCategoryRoutes);

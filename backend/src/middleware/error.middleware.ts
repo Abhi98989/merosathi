@@ -19,6 +19,10 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return sendError(res, err.message, err.statusCode, err.errors);
   }
 
+  if (err instanceof SyntaxError && "body" in err) {
+    return sendError(res, "Invalid JSON request body", 400);
+  }
+
   if (err instanceof ZodError) {
     const issues = err.issues.map((i) => ({
       field: i.path.join("."),
@@ -59,6 +63,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     JSON.stringify({
       level: "error",
       event: "unhandled_api_error",
+      requestId: res.getHeader("X-Request-Id"),
       message: err instanceof Error ? err.message : String(err),
       ...(env.NODE_ENV !== "production" && err instanceof Error ? { stack: err.stack } : {}),
       timestamp: new Date().toISOString(),

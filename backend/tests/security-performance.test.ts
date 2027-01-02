@@ -255,4 +255,38 @@ describe("Security, Validation, Caching & N+1 Audit Verification", () => {
       ).rejects.toThrow("Editors require publish permission");
     });
   });
+
+  describe("7. Malformed JSON, Strict Settings Allowlist & Public Settings Cache", () => {
+    it("returns 400 (not 500) on malformed JSON request body", async () => {
+      const res = await request(app)
+        .post("/api/v1/auth/login")
+        .set("Content-Type", "application/json")
+        .send("{ invalid json");
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it("rejects unknown keys on PUT /api/v1/admin/settings and serves cached GET /api/v1/settings", async () => {
+      const adminToken = signToken("11111111-1111-4111-8111-111111111111", "admin");
+      vi.spyOn(userRepository, "findById").mockResolvedValue({
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Admin",
+        email: "admin@merodigitalsathi.com",
+        role: "admin",
+        is_active: true,
+      } as never);
+      vi.spyOn(db, "query").mockResolvedValue({ rows: [], rowCount: 0 } as never);
+
+      const badSettings = await request(app)
+        .put("/api/v1/admin/settings")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ arbitrary_untrusted_key: "evil" });
+      expect(badSettings.status).toBe(400);
+
+      const pubSettings = await request(app).get("/api/v1/settings");
+      expect(pubSettings.status).toBe(200);
+      expect(pubSettings.headers["cache-control"]).toContain("public");
+    });
+  });
 });

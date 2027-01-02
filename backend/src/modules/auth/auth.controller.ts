@@ -7,7 +7,10 @@ import { authService } from "./auth.service";
 export const authController = {
   async login(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await authService.login(req.body);
+      const result = await authService.login(req.body, {
+        ip: req.ip,
+        requestId: String(res.getHeader("X-Request-Id") ?? ""),
+      });
       res.cookie(AUTH_COOKIE_NAME, result.token, {
         httpOnly: true,
         sameSite: "lax",
@@ -22,7 +25,12 @@ export const authController = {
   },
 
   async logout(_req: Request, res: Response) {
-    res.clearCookie(AUTH_COOKIE_NAME, { path: "/" });
+    res.clearCookie(AUTH_COOKIE_NAME, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: env.NODE_ENV === "production",
+      path: "/",
+    });
     return sendSuccess(res, "Logged out successfully", { loggedOut: true });
   },
 
