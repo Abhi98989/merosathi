@@ -6,6 +6,7 @@ import { Sun, Cloud, CloudRain, RefreshCw } from "lucide-react";
 import { NEPAL_77_DISTRICTS } from "@/modules/weather/districts-data";
 import type { DistrictWeatherResult } from "@/modules/weather/service";
 import { formatNumberForLocale, getUiStrings, Locale } from "@/lib/i18n";
+import { ApiConfig } from "@/config/api-endpoints";
 import { DistrictSelector } from "./DistrictSelector";
 import { NepalWeatherMap } from "./NepalWeatherMap";
 
@@ -37,7 +38,7 @@ export function WeatherWidget({
   async function loadWeather(code: string) {
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/weather?district=${encodeURIComponent(code)}`);
+      const res = await fetch(ApiConfig.UTILITIES.WEATHER(code));
       const json = await res.json();
       if (json.success) setData(json.data);
     } catch {

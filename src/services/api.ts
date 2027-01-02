@@ -1,7 +1,7 @@
+import { ApiConfig } from "@/config/api-endpoints";
 import { CmsPagination } from "./cms.types";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:4000/api/v1";
+export const API_BASE_URL = ApiConfig.CMS_BASE_URL;
 
 const TOKEN_STORAGE_KEY = "mds_admin_jwt";
 const CACHE_TTL_MS = 30_000;
@@ -70,7 +70,7 @@ export async function apiRequest<T>(
   options: RequestInit = {}
 ): Promise<ApiEnvelope<T>> {
   const method = (options.method || "GET").toUpperCase();
-  const isCacheableGet = method === "GET" && !path.startsWith("/auth/");
+  const isCacheableGet = method === "GET" && !path.startsWith(ApiConfig.AUTH.PREFIX);
 
   if (isCacheableGet) {
     const cached = memoryCache.get(path);
@@ -93,7 +93,7 @@ export async function apiRequest<T>(
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, {
+    res = await fetch(ApiConfig.url(path), {
       ...options,
       headers,
       credentials: "include",
@@ -131,7 +131,7 @@ export function uploadWithProgress<T>(
 ): Promise<ApiEnvelope<T>> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${API_BASE_URL}${path}`);
+    xhr.open("POST", ApiConfig.url(path));
     xhr.withCredentials = true;
 
     const token = getStoredToken();

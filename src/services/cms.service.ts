@@ -1,3 +1,4 @@
+import { ApiConfig } from "@/config/api-endpoints";
 import { apiRequest, setStoredToken, uploadWithProgress } from "./api";
 import {
   CmsCategory,
@@ -13,7 +14,7 @@ import {
 
 export const cmsAuthService = {
   async login(email: string, password: string) {
-    const res = await apiRequest<{ token: string; user: CmsUser }>("/auth/login", {
+    const res = await apiRequest<{ token: string; user: CmsUser }>(ApiConfig.AUTH.LOGIN, {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
@@ -22,17 +23,17 @@ export const cmsAuthService = {
   },
 
   async logout() {
-    await apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
+    await apiRequest(ApiConfig.AUTH.LOGOUT, { method: "POST" }).catch(() => {});
     setStoredToken(null);
   },
 
   async me() {
-    const res = await apiRequest<CmsUser>("/auth/me");
+    const res = await apiRequest<CmsUser>(ApiConfig.AUTH.ME);
     return res.data;
   },
 
   async changePassword(current_password: string, new_password: string) {
-    return apiRequest("/auth/change-password", {
+    return apiRequest(ApiConfig.AUTH.CHANGE_PASSWORD, {
       method: "POST",
       body: JSON.stringify({ current_password, new_password }),
     });
@@ -41,11 +42,11 @@ export const cmsAuthService = {
 
 export const cmsDashboardService = {
   async getStats() {
-    const res = await apiRequest<CmsDashboardStats>("/admin/dashboard/stats");
+    const res = await apiRequest<CmsDashboardStats>(ApiConfig.DASHBOARD.STATS);
     return res.data;
   },
   async getRecentPosts() {
-    const res = await apiRequest<CmsRecentPosts>("/admin/dashboard/recent-posts");
+    const res = await apiRequest<CmsRecentPosts>(ApiConfig.DASHBOARD.RECENT_POSTS);
     return res.data;
   },
 };
@@ -60,24 +61,25 @@ export const cmsPostsService = {
     sort?: "newest" | "oldest";
     search?: string;
   }) {
-    const qs = new URLSearchParams();
-    if (params.page) qs.set("page", String(params.page));
-    if (params.limit) qs.set("limit", String(params.limit));
-    if (params.status) qs.set("status", params.status);
-    if (params.category_id) qs.set("category_id", params.category_id);
-    if (params.lang) qs.set("lang", params.lang);
-    if (params.sort) qs.set("sort", params.sort);
-    if (params.search?.trim()) qs.set("search", params.search.trim());
-    return apiRequest<CmsPost[]>(`/admin/posts?${qs.toString()}`);
+    const path = ApiConfig.withQuery(ApiConfig.POSTS.ADMIN_BASE, {
+      page: params.page,
+      limit: params.limit,
+      status: params.status || undefined,
+      category_id: params.category_id || undefined,
+      lang: params.lang || undefined,
+      sort: params.sort,
+      search: params.search,
+    });
+    return apiRequest<CmsPost[]>(path);
   },
 
   async getById(id: string) {
-    const res = await apiRequest<CmsPost>(`/admin/posts/${id}`);
+    const res = await apiRequest<CmsPost>(ApiConfig.POSTS.ADMIN_BY_ID(id));
     return res.data;
   },
 
   async create(payload: Record<string, unknown>) {
-    const res = await apiRequest<CmsPost>("/admin/posts", {
+    const res = await apiRequest<CmsPost>(ApiConfig.POSTS.ADMIN_BASE, {
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -85,7 +87,7 @@ export const cmsPostsService = {
   },
 
   async update(id: string, payload: Record<string, unknown>) {
-    const res = await apiRequest<CmsPost>(`/admin/posts/${id}`, {
+    const res = await apiRequest<CmsPost>(ApiConfig.POSTS.ADMIN_BY_ID(id), {
       method: "PUT",
       body: JSON.stringify(payload),
     });
@@ -93,7 +95,7 @@ export const cmsPostsService = {
   },
 
   async updateStatus(id: string, status: CmsPostStatus) {
-    const res = await apiRequest<CmsPost>(`/admin/posts/${id}/status`, {
+    const res = await apiRequest<CmsPost>(ApiConfig.POSTS.ADMIN_STATUS(id), {
       method: "PATCH",
       body: JSON.stringify({ status }),
     });
@@ -101,73 +103,74 @@ export const cmsPostsService = {
   },
 
   async remove(id: string) {
-    return apiRequest(`/admin/posts/${id}`, { method: "DELETE" });
+    return apiRequest(ApiConfig.POSTS.ADMIN_BY_ID(id), { method: "DELETE" });
   },
 };
 
 export const cmsCategoriesService = {
   async list() {
-    const res = await apiRequest<CmsCategory[]>("/admin/categories");
+    const res = await apiRequest<CmsCategory[]>(ApiConfig.CATEGORIES.ADMIN_BASE);
     return res.data;
   },
   async create(payload: { name: string; slug?: string; description?: string | null }) {
-    const res = await apiRequest<CmsCategory>("/admin/categories", {
+    const res = await apiRequest<CmsCategory>(ApiConfig.CATEGORIES.ADMIN_BASE, {
       method: "POST",
       body: JSON.stringify(payload),
     });
     return res.data;
   },
   async update(id: string, payload: { name: string; slug?: string; description?: string | null }) {
-    const res = await apiRequest<CmsCategory>(`/admin/categories/${id}`, {
+    const res = await apiRequest<CmsCategory>(ApiConfig.CATEGORIES.ADMIN_BY_ID(id), {
       method: "PUT",
       body: JSON.stringify(payload),
     });
     return res.data;
   },
   async remove(id: string) {
-    return apiRequest(`/admin/categories/${id}`, { method: "DELETE" });
+    return apiRequest(ApiConfig.CATEGORIES.ADMIN_BY_ID(id), { method: "DELETE" });
   },
 };
 
 export const cmsMediaService = {
   async list(params: { page?: number; limit?: number; media_type?: CmsMediaType | ""; search?: string }) {
-    const qs = new URLSearchParams();
-    if (params.page) qs.set("page", String(params.page));
-    if (params.limit) qs.set("limit", String(params.limit));
-    if (params.media_type) qs.set("media_type", params.media_type);
-    if (params.search?.trim()) qs.set("search", params.search.trim());
-    return apiRequest<CmsMedia[]>(`/admin/media?${qs.toString()}`);
+    const path = ApiConfig.withQuery(ApiConfig.MEDIA.ADMIN_BASE, {
+      page: params.page,
+      limit: params.limit,
+      media_type: params.media_type || undefined,
+      search: params.search,
+    });
+    return apiRequest<CmsMedia[]>(path);
   },
   async upload(file: File, onProgress: (pct: number) => void) {
-    const res = await uploadWithProgress<CmsMedia>("/admin/media", file, onProgress);
+    const res = await uploadWithProgress<CmsMedia>(ApiConfig.MEDIA.ADMIN_BASE, file, onProgress);
     return res.data;
   },
   async remove(id: string) {
-    return apiRequest(`/admin/media/${id}`, { method: "DELETE" });
+    return apiRequest(ApiConfig.MEDIA.ADMIN_BY_ID(id), { method: "DELETE" });
   },
 };
 
 export const cmsUsersService = {
   async list() {
-    const res = await apiRequest<CmsUser[]>("/admin/users");
+    const res = await apiRequest<CmsUser[]>(ApiConfig.USERS.ADMIN_BASE);
     return res.data;
   },
   async create(payload: { name: string; email: string; password: string; role: CmsRole }) {
-    const res = await apiRequest<CmsUser>("/admin/users", {
+    const res = await apiRequest<CmsUser>(ApiConfig.USERS.ADMIN_BASE, {
       method: "POST",
       body: JSON.stringify(payload),
     });
     return res.data;
   },
   async update(id: string, payload: { name?: string; role?: CmsRole; password?: string }) {
-    const res = await apiRequest<CmsUser>(`/admin/users/${id}`, {
+    const res = await apiRequest<CmsUser>(ApiConfig.USERS.ADMIN_BY_ID(id), {
       method: "PUT",
       body: JSON.stringify(payload),
     });
     return res.data;
   },
   async toggleStatus(id: string, is_active: boolean) {
-    const res = await apiRequest<CmsUser>(`/admin/users/${id}/status`, {
+    const res = await apiRequest<CmsUser>(ApiConfig.USERS.ADMIN_STATUS(id), {
       method: "PATCH",
       body: JSON.stringify({ is_active }),
     });
@@ -177,11 +180,11 @@ export const cmsUsersService = {
 
 export const cmsSettingsService = {
   async get() {
-    const res = await apiRequest<Record<string, unknown>>("/admin/settings");
+    const res = await apiRequest<Record<string, unknown>>(ApiConfig.SETTINGS.ADMIN_BASE);
     return res.data;
   },
   async update(payload: Record<string, unknown>) {
-    const res = await apiRequest<Record<string, unknown>>("/admin/settings", {
+    const res = await apiRequest<Record<string, unknown>>(ApiConfig.SETTINGS.ADMIN_BASE, {
       method: "PUT",
       body: JSON.stringify(payload),
     });
@@ -191,11 +194,11 @@ export const cmsSettingsService = {
 
 export const cmsProfileService = {
   async get() {
-    const res = await apiRequest<CmsUser>("/admin/profile");
+    const res = await apiRequest<CmsUser>(ApiConfig.PROFILE.ADMIN_BASE);
     return res.data;
   },
   async updateName(name: string) {
-    const res = await apiRequest<CmsUser>("/admin/profile", {
+    const res = await apiRequest<CmsUser>(ApiConfig.PROFILE.ADMIN_BASE, {
       method: "PUT",
       body: JSON.stringify({ name }),
     });

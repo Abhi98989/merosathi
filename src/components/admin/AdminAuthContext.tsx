@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { usePathname, useRouter } from "next/navigation";
 import { CmsUser } from "@/services/cms.types";
 import { cmsAuthService } from "@/services/cms.service";
+import { getStoredToken } from "@/services/api";
 
 interface AdminAuthContextValue {
   user: CmsUser | null;
@@ -27,6 +28,12 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
+    // Avoid noisy unauthenticated /auth/me 401 on the login screen when no token is present
+    if (pathname === "/admin/login" && !getStoredToken()) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const me = await cmsAuthService.me();
       setUser(me);

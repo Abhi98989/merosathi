@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PatroMonthCell, PatroMonthView } from "@/modules/nepali-calendar/service";
 import { formatNumberForLocale, Locale } from "@/lib/i18n";
+import { ApiConfig } from "@/config/api-endpoints";
 
 const SHORT_WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const SHORT_WEEKDAYS_NE = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
@@ -45,7 +46,7 @@ export function NepaliCalendar({
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/calendar?year=${nextYear}&month=${nextMonth}`);
+      const res = await fetch(ApiConfig.UTILITIES.CALENDAR(nextYear, nextMonth));
       const json = await res.json();
       if (json.success) {
         setView(json.data);
