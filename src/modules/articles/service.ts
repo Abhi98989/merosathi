@@ -8,6 +8,7 @@ import { AuthenticatedUser, hasPermission, PERMISSIONS } from "@/modules/auth/pe
 import { recordAuditLog } from "@/modules/audit-logs/service";
 import { ArticleUpsertInput } from "./schema";
 import { STATIC_ARTICLES } from "./static-fallback";
+import { fetchCmsPublishedBySlug, fetchCmsPublishedList } from "./cms-public-bridge";
 
 export interface YoutubeEmbedItem {
   videoId: string;
@@ -307,6 +308,21 @@ export async function listPublishedArticles(params: {
   featuredOnly?: boolean;
 }) {
   if (!isDatabaseConfigured()) {
+    // 1. Fetch live published posts from Express + PostgreSQL CMS backend first
+    const live = !params.authorSlug
+      ? await fetchCmsPublishedList({
+          language: params.language,
+          page: params.page,
+          limit: params.limit,
+          categorySlug: params.categorySlug,
+        })
+      : null;
+
+    if (live && live.items.length > 0) {
+      return params.featuredOnly ? { items: [live.items[0]!], total: live.total } : live;
+    }
+
+    // 2. Fallback to curated static articles when CMS has no published posts yet
     const filtered = STATIC_ARTICLES.filter((a) => {
       if (!a.translations.some((t) => t.language === params.language)) return false;
       if (params.featuredOnly && !a.isFeatured) return false;
@@ -372,6 +388,9 @@ export async function listPublishedArticles(params: {
 
 export async function getPublishedArticleBySlug(language: Language, slug: string) {
   if (!isDatabaseConfigured()) {
+    const live = await fetchCmsPublishedBySlug(language, slug);
+    if (live) return live;
+
     return (
       STATIC_ARTICLES.find((a) =>
         a.translations.some((t) => t.language === language && t.slug === slug)
@@ -404,6 +423,16 @@ export async function searchPublishedArticles(params: {
   }
 
   if (!isDatabaseConfigured()) {
+    const live = await fetchCmsPublishedList({
+      language: params.language,
+      page: params.page,
+      limit: params.limit,
+      search: params.query.trim(),
+    });
+    if (live && live.items.length > 0) {
+      return live;
+    }
+
     const q = params.query.trim().toLowerCase();
     const filtered = STATIC_ARTICLES.filter((a) =>
       a.translations.some(
