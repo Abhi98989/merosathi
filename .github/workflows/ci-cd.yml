@@ -1,0 +1,97 @@
+name: CI/CD — Test, Build & Deploy to Himalayan Host
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Backend typecheck, build & security/API tests
+        working-directory: backend
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Frontend typecheck, lint, tests & production build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.merodigitalsathi.com/api/v1
+          NEXT_IMAGE_UNOPTIMIZED: "true"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npx prisma generate
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+
+  deploy:
+    name: Deploy to Himalayan Host (DirectAdmin)
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check deploy secrets configured
+        id: check
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Deploy secrets not configured yet. Skipping automatic SSH deploy."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy Backend & Frontend via SSH
+        if: steps.check.outputs.ready == 'true'
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT || 22 }}
+          command_timeout: 15m
+          script: |
+            set -euo pipefail
+            cd ~/merosathi
+            git fetch origin main
+            git reset --hard origin/main
+            chmod +x scripts/deploy-himalayan.sh
+            ./scripts/deploy-himalayan.sh
+
+      - name: Verify live API health
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sleep 5
+          curl -fsS https://api.merodigitalsathi.com/api/v1/health | grep -q '"status":"ok"'
